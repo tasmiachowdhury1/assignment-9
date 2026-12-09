@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Refrigerator repair service">
+  <defs>
+    <linearGradient id="rf-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#ec1d8c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#rf-bg)"/>
+  <circle cx="100" cy="80" r="130" fill="#ffffff" opacity="0.08"/>
+  <circle cx="710" cy="430" r="140" fill="#312e81" opacity="0.35"/>
+  <g transform="translate(286 74)">
+    <rect x="0" y="0" width="228" height="326" rx="26" fill="#f5f3ff"/>
+    <rect x="14" y="14" width="200" height="126" rx="16" fill="#ddd6fe"/>
+    <rect x="14" y="152" width="200" height="160" rx="16" fill="#ede9fe"/>
+    <rect x="176" y="42" width="12" height="56" rx="6" fill="#6d28d9"/>
+    <rect x="176" y="196" width="12" height="72" rx="6" fill="#6d28d9"/>
+    <circle cx="70" cy="76" r="24" fill="#ec1d8c" opacity="0.85"/>
+    <path d="M60 76h20M70 66v20" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#c4b5fd">
+      <circle cx="52" cy="216" r="10"/><circle cx="86" cy="216" r="10"/><circle cx="120" cy="216" r="10"/>
+    </g>
+    <rect x="36" y="256" width="140" height="12" rx="6" fill="#c4b5fd"/>
+  </g>
+  <text x="60" y="446" font-family="Segoe UI, Arial, sans-serif" font-size="44" font-weight="700" fill="#ffffff">Refrigerator Repair</text>
+  <text x="62" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#fbcfe8">Cooling · Compressor · Thermostat</text>
+</svg>
