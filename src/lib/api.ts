@@ -15,7 +15,7 @@ export interface Service {
     technicianEmail: string;
     approvalStatus: string;
     isAvailable: boolean;
-    createdAt?: string;
+    createdAt: string;
 }
 
 interface ServicesResponse {
@@ -30,13 +30,6 @@ interface ServicesResponse {
     };
 }
 
-interface ServiceResponse {
-    success: boolean;
-    message: string;
-    data: Service;
-}
-
-// Get all services with search and filters
 export async function getServices(
     params: Record<string, string> = {}
 ): Promise<ServicesResponse> {
@@ -54,35 +47,34 @@ export async function getServices(
     return response.json();
 }
 
-// Get featured services
-export async function getFeaturedServices(): Promise<Service[]> {
-    const response = await fetch(`${API_URL}/api/services/featured`, {
-        cache: "no-store",
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch featured services");
-    }
-
-    const result: ServiceResponse & { data: Service[] } =
-        await response.json();
-
-    return result.data;
-}
-
-// Get a single service
 export async function getServiceById(
     id: string
 ): Promise<Service> {
-    const response = await fetch(`${API_URL}/api/services/${id}`, {
-        cache: "no-store",
-    });
+    const response = await fetch(
+        `${API_URL}/api/services/${id}`,
+        { cache: "no-store" }
+    );
 
     if (!response.ok) {
         throw new Error("Service not found");
     }
 
-    const result: ServiceResponse = await response.json();
+    const result = await response.json();
+
+    return result.data;
+}
+
+export async function getFeaturedServices(): Promise<Service[]> {
+    const response = await fetch(
+        `${API_URL}/api/services/featured`,
+        { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+        throw new Error("Failed to fetch featured services");
+    }
+
+    const result = await response.json();
 
     return result.data;
 }

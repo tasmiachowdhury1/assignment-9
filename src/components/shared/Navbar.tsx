@@ -3,9 +3,9 @@ import Link from "next/link";
 
 const navLinks = [
   { label: "Home", href: "/", active: true },
-  { label: "Services", href: "#services" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Services", href: "/services" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Navbar() {
