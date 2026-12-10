@@ -39,20 +39,21 @@ export function Footer() {
                             </Link>
                         </li>
                         <li>
-                            <Link href="/services" className="transition hover:text-purple-600">
-                                Our Services
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/#how-it-works" className="transition hover:text-purple-600">
-                                How It Works
-                            </Link>
-                        </li>
-                        <li>
-                            <Link href="/#about" className="transition hover:text-purple-600">
+                            <Link href="/about" className="transition hover:text-purple-600">
                                 About Us
                             </Link>
                         </li>
+                        <li>
+                            <Link href="/contact" className="transition hover:text-purple-600">
+                                Contact Us
+                            </Link>
+                        </li>
+                        <li>
+                            <Link href="/services" className="transition hover:text-purple-600">
+                                Services
+                            </Link>
+                        </li>
+
                     </ul>
                 </div>
 
@@ -109,7 +110,7 @@ export function Footer() {
             <div className="border-t border-purple-100 bg-gradient-to-r from-purple-50 to-pink-50">
                 <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-5 text-center sm:flex-row">
                     <p className="text-sm text-gray-500">
-                        © {new Date().getFullYear()} FixMate. All rights reserved.
+                        © 2026 FixMate. All rights reserved.
                     </p>
 
                     <p className="text-sm font-medium text-purple-700">

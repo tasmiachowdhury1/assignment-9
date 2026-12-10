@@ -2,6 +2,7 @@ import { Hero } from "@/components/shared/Hero";
 import { FeaturedServices } from "@/components/home/FeaturedServices";
 import { Suspense } from "react";
 import { HowItWorks } from "@/components/home/HowItWorks";
+import { WhyChooseFixMate } from "@/components/home/WhyChoseUs";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
         <FeaturedServices />
       </Suspense>
       <HowItWorks />
+      <WhyChooseFixMate />
     </div>
   );
 }
