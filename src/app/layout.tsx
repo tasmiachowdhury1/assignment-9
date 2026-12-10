@@ -6,6 +6,7 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/shared/Navbar";
 import { Footer } from "@/components/shared/Footer";
+import { Toaster } from "sonner";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -43,6 +44,7 @@ export default function RootLayout({
       )}
     >
       <body className="flex min-h-full flex-col">
+        <Toaster position="top-right" richColors />
 
         <Suspense fallback={<div className="h-20" />}>
           <Navbar />
@@ -51,7 +53,6 @@ export default function RootLayout({
         {children}
 
         <Footer />
-
       </body>
     </html>
   );
