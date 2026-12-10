@@ -271,13 +271,13 @@ export default function SignUpPage() {
                                         type="button"
                                         onClick={() => setRole("customer")}
                                         className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition ${role === "customer"
-                                                ? "border-purple-500 bg-purple-50 ring-2 ring-purple-100"
-                                                : "border-purple-100 bg-white hover:border-purple-300"
+                                            ? "border-purple-500 bg-purple-50 ring-2 ring-purple-100"
+                                            : "border-purple-100 bg-white hover:border-purple-300"
                                             }`}
                                     >
                                         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${role === "customer"
-                                                ? "bg-purple-600 text-white"
-                                                : "bg-purple-50 text-purple-600"
+                                            ? "bg-purple-600 text-white"
+                                            : "bg-purple-50 text-purple-600"
                                             }`}>
                                             <UserRound size={19} />
                                         </div>
@@ -296,13 +296,13 @@ export default function SignUpPage() {
                                         type="button"
                                         onClick={() => setRole("technician")}
                                         className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition ${role === "technician"
-                                                ? "border-purple-500 bg-purple-50 ring-2 ring-purple-100"
-                                                : "border-purple-100 bg-white hover:border-purple-300"
+                                            ? "border-purple-500 bg-purple-50 ring-2 ring-purple-100"
+                                            : "border-purple-100 bg-white hover:border-purple-300"
                                             }`}
                                     >
                                         <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${role === "technician"
-                                                ? "bg-purple-600 text-white"
-                                                : "bg-purple-50 text-purple-600"
+                                            ? "bg-purple-600 text-white"
+                                            : "bg-purple-50 text-purple-600"
                                             }`}>
                                             <HardHat size={19} />
                                         </div>
@@ -401,10 +401,10 @@ export default function SignUpPage() {
                         <p className="mt-6 text-center text-sm text-gray-500">
                             Already have an account?{" "}
                             <Link
-                                href="/sign-in"
+                                href="/login"
                                 className="cursor-pointer font-bold text-purple-600 hover:text-purple-700"
                             >
-                                Sign In
+                                Log in
                             </Link>
                         </p>
 
