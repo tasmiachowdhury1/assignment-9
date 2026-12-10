@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { WhyChooseFixMate } from "@/components/home/WhyChoseUs";
 import { CustomerReviews } from "@/components/home/Reviews";
+import { FAQ } from "@/components/home/Faq";
 
 export default function Home() {
   return (
@@ -21,6 +22,7 @@ export default function Home() {
       <HowItWorks />
       <WhyChooseFixMate />
       <CustomerReviews />
+      <FAQ />
     </div>
   );
 }
