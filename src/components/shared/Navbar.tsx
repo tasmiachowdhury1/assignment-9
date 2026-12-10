@@ -1,20 +1,27 @@
+
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const navLinks = [
-  { label: "Home", href: "/", active: true },
+  { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
 export function Navbar() {
+  const pathname = usePathname();
+
   return (
     <header className="p-3 sm:p-4">
       <nav
         aria-label="Main"
-        className="flex flex-wrap items-center rounded-[28px] bg-white px-5 py-5 shadow-[0_4px_24px_rgba(76,29,149,0.06)] sm:px-6 lg:px-12 lg:py-7 mx-auto max-w-[1600px]"
+        className="mx-auto flex max-w-[1600px] flex-wrap items-center rounded-[28px] bg-white px-5 py-5 shadow-[0_4px_24px_rgba(76,29,149,0.06)] sm:px-6 lg:px-12 lg:py-7"
       >
+        {/* Logo */}
         <Link
           href="/"
           aria-label="FixMate home"
@@ -30,57 +37,54 @@ export function Navbar() {
           />
         </Link>
 
-        <ul className="order-last mt-5 flex w-full list-none items-center justify-center gap-5 sm:gap-6 lg:order-none lg:mt-0 lg:ml-14 lg:w-auto lg:justify-start lg:gap-10">
+        {/* Navigation Links */}
+        <ul className="order-last mt-5 flex w-full list-none items-center justify-center gap-5 sm:gap-6 lg:order-none lg:ml-14 lg:mt-0 lg:w-auto lg:justify-start lg:gap-10">
           {navLinks.map((link) => {
-            const className = `relative inline-flex pb-2 text-[15px] transition-colors lg:text-base ${link.active
-              ? "font-medium text-[#7c3aed]"
-              : "text-[#333333] hover:text-[#7c3aed]"
-              }`;
-            const content = (
-              <>
-                {link.label}
-                {link.active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[#7c3aed]"
-                  />
-                )}
-              </>
-            );
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname === link.href ||
+                pathname.startsWith(`${link.href}/`);
 
             return (
-              <li key={link.label}>
-                {link.href === "/" ? (
-                  <Link
-                    href="/"
-                    className={className}
-                    aria-current={link.active ? "page" : undefined}
-                  >
-                    {content}
-                  </Link>
-                ) : (
-                  <a href={link.href} className={className}>
-                    {content}
-                  </a>
-                )}
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative inline-flex pb-2 text-[15px] transition-colors lg:text-base ${isActive
+                      ? "font-medium text-[#7c3aed]"
+                      : "text-[#333333] hover:text-[#7c3aed]"
+                    }`}
+                >
+                  {link.label}
+
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[#7c3aed]"
+                    />
+                  )}
+                </Link>
               </li>
             );
           })}
         </ul>
 
+        {/* Auth Buttons */}
         <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-4">
-          <a
+          <Link
             href="#login"
             className="inline-flex h-11 items-center justify-center rounded-full border-2 border-[#7c3aed] px-5 text-[15px] font-medium text-[#7c3aed] transition-colors hover:bg-[#7c3aed]/10 sm:h-12 sm:px-6 lg:text-base"
           >
             Login
-          </a>
-          <a
+          </Link>
+
+          <Link
             href="#signup"
             className="inline-flex h-11 items-center justify-center rounded-full bg-[#7c3aed] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#6d28d9] sm:h-12 sm:px-6 lg:text-base"
           >
             Sign Up
-          </a>
+          </Link>
         </div>
       </nav>
     </header>

@@ -13,7 +13,7 @@ export async function FeaturedServices() {
     }
 
     return (
-        <section className="mx-auto max-w-7xl px-6 py-20">
+        <section className="mx-auto max-w-[1600px] px-6 py-20">
             <div className="mb-12 text-center">
                 <p className="font-semibold uppercase tracking-widest text-purple-600">
                     What We Offer
