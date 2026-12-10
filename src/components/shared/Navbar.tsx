@@ -13,7 +13,7 @@ export function Navbar() {
     <header className="p-3 sm:p-4">
       <nav
         aria-label="Main"
-        className="flex flex-wrap items-center rounded-[28px] bg-white px-5 py-5 shadow-[0_4px_24px_rgba(76,29,149,0.06)] sm:px-6 lg:px-12 lg:py-7"
+        className="flex flex-wrap items-center rounded-[28px] bg-white px-5 py-5 shadow-[0_4px_24px_rgba(76,29,149,0.06)] sm:px-6 lg:px-12 lg:py-7 mx-auto max-w-[1600px]"
       >
         <Link
           href="/"
@@ -25,18 +25,17 @@ export function Navbar() {
             alt="FixMate"
             width={485}
             height={155}
-            priority
+            preload
             className="h-7 w-auto sm:h-8 lg:h-10"
           />
         </Link>
 
         <ul className="order-last mt-5 flex w-full list-none items-center justify-center gap-5 sm:gap-6 lg:order-none lg:mt-0 lg:ml-14 lg:w-auto lg:justify-start lg:gap-10">
           {navLinks.map((link) => {
-            const className = `relative inline-flex pb-2 text-[15px] transition-colors lg:text-base ${
-              link.active
-                ? "font-medium text-[#7c3aed]"
-                : "text-[#333333] hover:text-[#7c3aed]"
-            }`;
+            const className = `relative inline-flex pb-2 text-[15px] transition-colors lg:text-base ${link.active
+              ? "font-medium text-[#7c3aed]"
+              : "text-[#333333] hover:text-[#7c3aed]"
+              }`;
             const content = (
               <>
                 {link.label}
