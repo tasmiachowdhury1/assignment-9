@@ -1,10 +1,41 @@
+
 import Link from "next/link";
 import { Wrench, ArrowUpRight } from "lucide-react";
 
 export function Footer() {
+    const services = [
+        {
+            name: "Smartphone Repair",
+            category: "Smartphone",
+        },
+        {
+            name: "Laptop & PC Repair",
+            category: "Laptop & PC",
+        },
+        {
+            name: "AC Servicing",
+            category: "AC",
+        },
+        {
+            name: "Refrigerator Repair",
+            category: "Refrigerator",
+        },
+        {
+            name: "TV Repair",
+            category: "TV",
+        },
+        {
+            name: "Washing Machine Repair",
+            category: "Washing Machine",
+        },
+        {
+            name: "Electrical Repair",
+            category: "Electrical",
+        },
+    ];
+
     return (
         <footer className="border-t border-purple-100 bg-white">
-
             <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-2 lg:grid-cols-4">
 
                 {/* Brand */}
@@ -38,22 +69,24 @@ export function Footer() {
                                 Home
                             </Link>
                         </li>
+
                         <li>
                             <Link href="/about" className="transition hover:text-purple-600">
                                 About Us
                             </Link>
                         </li>
+
                         <li>
                             <Link href="/contact" className="transition hover:text-purple-600">
                                 Contact Us
                             </Link>
                         </li>
+
                         <li>
                             <Link href="/services" className="transition hover:text-purple-600">
                                 Services
                             </Link>
                         </li>
-
                     </ul>
                 </div>
 
@@ -64,27 +97,20 @@ export function Footer() {
                     </h3>
 
                     <ul className="mt-5 space-y-3 text-sm text-gray-600">
-                        {[
-                            "Smartphone Repair",
-                            "Laptop & PC Repair",
-                            "AC Servicing",
-                            "Refrigerator Repair",
-                            "TV Repair",
-                            "Home Appliance Repair",
-                        ].map((item) => (
-                            <li key={item}>
+                        {services.map((service) => (
+                            <li key={service.category}>
                                 <Link
-                                    href="/services"
+                                    href={`/services?category=${encodeURIComponent(service.category)}`}
                                     className="transition hover:text-purple-600"
                                 >
-                                    {item}
+                                    {service.name}
                                 </Link>
                             </li>
                         ))}
                     </ul>
                 </div>
 
-                {/* Account */}
+                {/* Get Started */}
                 <div>
                     <h3 className="text-lg font-bold text-gray-900">
                         Get Started
@@ -103,7 +129,6 @@ export function Footer() {
                         <ArrowUpRight size={17} />
                     </Link>
                 </div>
-
             </div>
 
             {/* Bottom Bar */}
@@ -118,7 +143,6 @@ export function Footer() {
                     </p>
                 </div>
             </div>
-
         </footer>
     );
 }

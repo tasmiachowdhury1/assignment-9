@@ -80,7 +80,7 @@ export function Navbar() {
           </Link>
 
           <Link
-            href="#signup"
+            href="/signup"
             className="inline-flex h-11 items-center justify-center rounded-full bg-[#7c3aed] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#6d28d9] sm:h-12 sm:px-6 lg:text-base"
           >
             Sign Up
