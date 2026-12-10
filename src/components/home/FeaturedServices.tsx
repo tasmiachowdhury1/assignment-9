@@ -7,6 +7,10 @@ import {
     Clock,
     Tag,
     Sparkles,
+    Star,
+    Heart,
+    Plus,
+    CircleDot,
 } from "lucide-react";
 
 export async function FeaturedServices() {
@@ -25,7 +29,32 @@ export async function FeaturedServices() {
             <div className="pointer-events-none absolute -left-12 top-10 -z-10 h-44 w-44 rounded-full bg-purple-100/70 blur-2xl" />
             <div className="pointer-events-none absolute -right-16 bottom-10 -z-10 h-56 w-56 rounded-full bg-fuchsia-100/60 blur-2xl" />
 
-            <div className="mx-auto max-w-[1600px]">
+            {/* Doodles */}
+            <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+
+                <Sparkles className="absolute left-[5%] top-[12%] h-7 w-7 rotate-12 text-purple-300/70" />
+
+                <Star className="absolute right-[8%] top-[10%] h-8 w-8 rotate-12 text-fuchsia-300/70" />
+
+                <Plus className="absolute left-[12%] top-[43%] h-7 w-7 rotate-12 text-purple-300/70" />
+
+                <CircleDot className="absolute right-[5%] top-[40%] h-9 w-9 text-purple-300/60" />
+
+                <Heart className="absolute left-[4%] bottom-[17%] h-7 w-7 -rotate-12 text-fuchsia-300/60" />
+
+                <Sparkles className="absolute right-[12%] bottom-[20%] h-8 w-8 -rotate-12 text-purple-300/70" />
+
+                <Plus className="absolute right-[28%] top-[22%] h-5 w-5 rotate-45 text-fuchsia-300/60" />
+
+                <Star className="absolute left-[25%] bottom-[8%] h-6 w-6 -rotate-12 text-purple-300/60" />
+
+                <div className="absolute left-[45%] top-[8%] h-3 w-3 rounded-full border-2 border-purple-300/60" />
+
+                <div className="absolute right-[22%] bottom-[8%] h-4 w-4 rounded-full bg-fuchsia-200/60" />
+
+            </div>
+
+            <div className="relative z-10 mx-auto max-w-[1600px]">
 
                 {/* Section Heading */}
                 <div className="mb-10 text-center">

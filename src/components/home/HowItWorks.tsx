@@ -11,6 +11,10 @@ import {
     Zap,
     Headset,
     Sparkles,
+    Star,
+    Heart,
+    Plus,
+    CircleDot,
 } from "lucide-react";
 
 const steps = [
@@ -71,7 +75,7 @@ export function HowItWorks() {
     return (
         <section
             id="how-it-works"
-            className="relative isolate overflow-hidden bg-gradient-to-br from-[#faf7ff] via-[#f5efff] to-[#eee5ff] px-5 py-20 sm:px-8 lg:px-12 lg:py-24"
+            className="relative isolate overflow-hidden bg-[#faf8ff] px-5 py-20 sm:px-8 lg:px-12 lg:py-24"
         >
             {/* Decorative Background */}
             <div className="pointer-events-none absolute -left-24 -top-24 -z-10 h-72 w-72 rounded-full bg-purple-200/50 blur-3xl" />
@@ -79,6 +83,39 @@ export function HowItWorks() {
             <div className="pointer-events-none absolute -right-24 top-24 -z-10 h-80 w-80 rounded-full bg-fuchsia-200/40 blur-3xl" />
 
             <div className="pointer-events-none absolute -bottom-32 left-1/3 -z-10 h-80 w-80 rounded-full bg-violet-200/40 blur-3xl" />
+
+            {/* Added Doodles */}
+            <div className="pointer-events-none absolute left-8 top-28 z-0 hidden text-purple-400/60 lg:block">
+                <Sparkles size={38} strokeWidth={1.5} />
+            </div>
+
+            <div className="pointer-events-none absolute right-12 top-36 z-0 rotate-12 text-fuchsia-400/60">
+                <Star size={30} strokeWidth={1.5} />
+            </div>
+
+            <div className="pointer-events-none absolute left-[5%] top-[48%] z-0 hidden text-violet-400/60 md:block">
+                <Plus size={35} strokeWidth={1.5} />
+            </div>
+
+            <div className="pointer-events-none absolute right-[5%] top-[55%] z-0 rotate-12 text-purple-400/60">
+                <Heart size={30} strokeWidth={1.5} />
+            </div>
+
+            <div className="pointer-events-none absolute bottom-32 left-[12%] z-0 text-pink-400/60">
+                <CircleDot size={32} strokeWidth={1.5} />
+            </div>
+
+            <div className="pointer-events-none absolute bottom-24 right-[15%] z-0 hidden -rotate-12 text-purple-400/60 sm:block">
+                <Sparkles size={42} strokeWidth={1.5} />
+            </div>
+
+            <div className="pointer-events-none absolute right-[30%] top-20 z-0 text-fuchsia-400/50">
+                <Plus size={22} />
+            </div>
+
+            <div className="pointer-events-none absolute bottom-16 left-[45%] z-0 rotate-12 text-purple-400/60">
+                <Star size={24} strokeWidth={1.5} />
+            </div>
 
             <div className="mx-auto max-w-[1600px]">
 
