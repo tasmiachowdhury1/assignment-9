@@ -52,8 +52,8 @@ export function Navbar() {
                   href={link.href}
                   aria-current={isActive ? "page" : undefined}
                   className={`relative inline-flex pb-2 text-[15px] transition-colors lg:text-base ${isActive
-                      ? "font-medium text-[#7c3aed]"
-                      : "text-[#333333] hover:text-[#7c3aed]"
+                    ? "font-medium text-[#7c3aed]"
+                    : "text-[#333333] hover:text-[#7c3aed]"
                     }`}
                 >
                   {link.label}
@@ -73,7 +73,7 @@ export function Navbar() {
         {/* Auth Buttons */}
         <div className="ml-auto flex shrink-0 items-center gap-3 sm:gap-4">
           <Link
-            href="#login"
+            href="/login"
             className="inline-flex h-11 items-center justify-center rounded-full border-2 border-[#7c3aed] px-5 text-[15px] font-medium text-[#7c3aed] transition-colors hover:bg-[#7c3aed]/10 sm:h-12 sm:px-6 lg:text-base"
           >
             Login
