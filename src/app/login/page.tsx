@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 "use client";
 
@@ -77,7 +78,7 @@ export default function LoginPage() {
 
             toast.success("Welcome back! Login successful.");
 
-            router.replace(getDashboardPath(role));
+            router.replace(getDashboardPath(role as any));
             router.refresh();
         } catch (error) {
             toast.error(

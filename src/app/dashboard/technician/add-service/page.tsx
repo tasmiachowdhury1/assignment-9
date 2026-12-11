@@ -6,17 +6,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import {
-    Wrench,
-    Upload,
-    Loader2,
-    MapPin,
-    DollarSign,
-    Clock,
-    ImagePlus,
+    Wrench, Upload, Loader2, MapPin, DollarSign, Clock, ImagePlus,
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const IMGBB_API_KEY = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+const CLOUDINARY_UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
 const categories = [
     "Smartphone",
@@ -73,9 +68,7 @@ export default function AddServicePage() {
     }, [router]);
 
     const handleChange = (
-        e: React.ChangeEvent<
-            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-        >
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
     ) => {
         setForm({ ...form, [e.target.name]: e.target.value });
     };
@@ -102,15 +95,16 @@ export default function AddServicePage() {
     const uploadImage = async () => {
         if (!imageFile) throw new Error("Please select a service image.");
 
-        if (!IMGBB_API_KEY) {
-            throw new Error("ImgBB API key is missing.");
+        if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+            throw new Error("Cloudinary configuration is missing. Check your .env.local file.");
         }
 
         const imageData = new FormData();
-        imageData.append("image", imageFile);
+        imageData.append("file", imageFile);
+        imageData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
 
         const response = await fetch(
-            `https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`,
+            `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
             {
                 method: "POST",
                 body: imageData,
@@ -119,11 +113,11 @@ export default function AddServicePage() {
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
-            throw new Error(result.error?.message || "Image upload failed.");
+        if (!response.ok) {
+            throw new Error(result.error?.message || "Cloudinary image upload failed.");
         }
 
-        return result.data.url as string;
+        return result.secure_url as string;
     };
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -228,111 +222,52 @@ export default function AddServicePage() {
                 </p>
             </div>
 
-            <form
-                onSubmit={handleSubmit}
-                className="space-y-7 rounded-2xl border border-purple-100 bg-white p-5 shadow-sm md:p-8"
-            >
+            <form onSubmit={handleSubmit} className="space-y-7 rounded-2xl border border-purple-100 bg-white p-5 shadow-sm md:p-8">
                 <div className="flex items-center gap-3 border-b border-purple-100 pb-5">
                     <div className="rounded-xl bg-purple-100 p-3 text-purple-700">
                         <Wrench size={23} />
                     </div>
                     <div>
                         <h3 className="font-bold text-gray-900">Service Information</h3>
-                        <p className="text-sm text-gray-500">
-                            Enter the details of your repair service.
-                        </p>
+                        <p className="text-sm text-gray-500">Enter the details of your repair service.</p>
                     </div>
                 </div>
 
                 <div className="grid gap-5 md:grid-cols-2">
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Service Title *
-                        </label>
-                        <input
-                            name="title"
-                            value={form.title}
-                            onChange={handleChange}
-                            placeholder="e.g. iPhone Screen Replacement"
-                            className={inputClass}
-                            required
-                        />
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Service Title *</label>
+                        <input name="title" value={form.title} onChange={handleChange} placeholder="e.g. iPhone Screen Replacement" className={inputClass} required />
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Category *
-                        </label>
-                        <select
-                            name="category"
-                            value={form.category}
-                            onChange={handleChange}
-                            className={inputClass}
-                            required
-                        >
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Category *</label>
+                        <select name="category" value={form.category} onChange={handleChange} className={inputClass} required>
                             <option value="">Select category</option>
                             {categories.map((category) => (
-                                <option key={category} value={category}>
-                                    {category}
-                                </option>
+                                <option key={category} value={category}>{category}</option>
                             ))}
                         </select>
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Starting Price (USD) *
-                        </label>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Starting Price (USD) *</label>
                         <div className="relative">
-                            <DollarSign
-                                size={18}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500"
-                            />
-                            <input
-                                type="number"
-                                name="basePrice"
-                                value={form.basePrice}
-                                onChange={handleChange}
-                                placeholder="50"
-                                min="0.01"
-                                step="0.01"
-                                className={`${inputClass} pl-11`}
-                                required
-                            />
+                            <DollarSign size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500" />
+                            <input type="number" name="basePrice" value={form.basePrice} onChange={handleChange} placeholder="50" min="0.01" step="0.01" className={`${inputClass} pl-11`} required />
                         </div>
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Estimated Duration *
-                        </label>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Estimated Duration *</label>
                         <div className="relative">
-                            <Clock
-                                size={18}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500"
-                            />
-                            <input
-                                name="estimatedDuration"
-                                value={form.estimatedDuration}
-                                onChange={handleChange}
-                                placeholder="e.g. 2-3 hours"
-                                className={`${inputClass} pl-11`}
-                                required
-                            />
+                            <Clock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500" />
+                            <input name="estimatedDuration" value={form.estimatedDuration} onChange={handleChange} placeholder="e.g. 2-3 hours" className={`${inputClass} pl-11`} required />
                         </div>
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Service Mode *
-                        </label>
-                        <select
-                            name="serviceMode"
-                            value={form.serviceMode}
-                            onChange={handleChange}
-                            className={inputClass}
-                            required
-                        >
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Service Mode *</label>
+                        <select name="serviceMode" value={form.serviceMode} onChange={handleChange} className={inputClass} required>
                             <option value="">Select service mode</option>
                             <option value="Home Visit">Home Visit</option>
                             <option value="Shop Drop-off">Shop Drop-off</option>
@@ -340,130 +275,62 @@ export default function AddServicePage() {
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Service Area *
-                        </label>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Service Area *</label>
                         <div className="relative">
-                            <MapPin
-                                size={18}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500"
-                            />
-                            <input
-                                name="serviceArea"
-                                value={form.serviceArea}
-                                onChange={handleChange}
-                                placeholder="e.g. Dhanmondi, Dhaka"
-                                className={`${inputClass} pl-11`}
-                                required
-                            />
+                            <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-purple-500" />
+                            <input name="serviceArea" value={form.serviceArea} onChange={handleChange} placeholder="e.g. Dhanmondi, Dhaka" className={`${inputClass} pl-11`} required />
                         </div>
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-gray-700">
-                            Service Description *
-                        </label>
-                        <textarea
-                            name="description"
-                            value={form.description}
-                            onChange={handleChange}
-                            placeholder="Describe the repair service, what is included, and what customers can expect..."
-                            rows={5}
-                            minLength={20}
-                            className={inputClass}
-                            required
-                        />
-                        <p className="mt-1 text-xs text-gray-400">
-                            Minimum 20 characters.
-                        </p>
+                        <label className="mb-2 block text-sm font-semibold text-gray-700">Service Description *</label>
+                        <textarea name="description" value={form.description} onChange={handleChange} placeholder="Describe the repair service, what is included, and what customers can expect..." rows={5} minLength={20} className={inputClass} required />
+                        <p className="mt-1 text-xs text-gray-400">Minimum 20 characters.</p>
                     </div>
                 </div>
 
                 <div className="border-t border-purple-100 pt-6">
-                    <label className="mb-3 block text-sm font-semibold text-gray-700">
-                        Service Image *
-                    </label>
-
+                    <label className="mb-3 block text-sm font-semibold text-gray-700">Service Image *</label>
                     <label className="flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-purple-200 bg-purple-50/50 p-5 text-center transition hover:border-purple-500 hover:bg-purple-50">
                         {preview ? (
-                            <img
-                                src={preview}
-                                alt="Service preview"
-                                className="max-h-64 w-full rounded-xl object-cover"
-                            />
+                            <img src={preview} alt="Service preview" className="max-h-64 w-full rounded-xl object-cover" />
                         ) : (
                             <>
                                 <div className="mb-3 rounded-2xl bg-white p-4 text-purple-600 shadow-sm">
                                     <ImagePlus size={30} />
                                 </div>
-                                <span className="font-semibold text-gray-700">
-                                    Upload service image
-                                </span>
-                                <span className="mt-1 text-sm text-gray-400">
-                                    PNG, JPG or WEBP · Maximum 5 MB
-                                </span>
+                                <span className="font-semibold text-gray-700">Upload service image</span>
+                                <span className="mt-1 text-sm text-gray-400">PNG, JPG or WEBP · Maximum 5 MB</span>
                                 <Upload size={20} className="mt-4 text-purple-500" />
                             </>
                         )}
-
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImage}
-                            className="hidden"
-                        />
+                        <input type="file" accept="image/*" onChange={handleImage} className="hidden" />
                     </label>
-
                     {imageFile && (
-                        <p className="mt-2 text-sm text-green-600">
-                            Selected: {imageFile.name}
-                        </p>
+                        <p className="mt-2 text-sm text-green-600">Selected: {imageFile.name}</p>
                     )}
                 </div>
 
                 <div className="border-t border-purple-100 pt-6">
-                    <h3 className="mb-4 font-bold text-gray-900">
-                        Technician Information
-                    </h3>
-
+                    <h3 className="mb-4 font-bold text-gray-900">Technician Information</h3>
                     <div className="grid gap-4 md:grid-cols-2">
                         <div>
-                            <label className="mb-2 block text-sm font-semibold text-gray-600">
-                                Technician Name
-                            </label>
-                            <input
-                                value={user?.name || ""}
-                                readOnly
-                                className={`${inputClass} bg-gray-50`}
-                            />
+                            <label className="mb-2 block text-sm font-semibold text-gray-600">Technician Name</label>
+                            <input value={user?.name || ""} readOnly className={`${inputClass} bg-gray-50`} />
                         </div>
-
                         <div>
-                            <label className="mb-2 block text-sm font-semibold text-gray-600">
-                                Technician Email
-                            </label>
-                            <input
-                                value={user?.email || ""}
-                                readOnly
-                                className={`${inputClass} bg-gray-50`}
-                            />
+                            <label className="mb-2 block text-sm font-semibold text-gray-600">Technician Email</label>
+                            <input value={user?.email || ""} readOnly className={`${inputClass} bg-gray-50`} />
                         </div>
                     </div>
                 </div>
 
                 <div className="rounded-xl bg-purple-50 p-4 text-sm text-purple-800">
                     <p className="font-semibold">Admin approval required</p>
-                    <p className="mt-1">
-                        Your service will remain pending until an administrator approves
-                        it. Only approved and available services appear publicly.
-                    </p>
+                    <p className="mt-1">Your service will remain pending until an administrator approves it. Only approved and available services appear publicly.</p>
                 </div>
 
-                <button
-                    type="submit"
-                    disabled={loading || !user}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-4 font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
-                >
+                <button type="submit" disabled={loading || !user} className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-4 font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60">
                     {loading ? (
                         <>
                             <Loader2 size={20} className="animate-spin" />
