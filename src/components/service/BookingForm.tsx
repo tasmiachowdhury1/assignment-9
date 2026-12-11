@@ -18,7 +18,6 @@ import {
     ArrowRight,
     Sparkles,
     ShieldCheck,
-    Clock,
     CheckCircle2,
     UserRound,
     Wrench,
@@ -98,8 +97,9 @@ export default function BookingForm({
                 throw new Error("API URL is not configured.");
             }
 
+            // Fixed: Include serviceId in the booking API URL.
             const response = await fetch(
-                `${API_URL.replace(/\/$/, "")}/api/bookings`,
+                `${API_URL.replace(/\/$/, "")}/api/bookings/${encodeURIComponent(serviceId)}`,
                 {
                     method: "POST",
                     headers: {
@@ -107,8 +107,10 @@ export default function BookingForm({
                         Authorization: `Bearer ${tokenResult.data.token}`,
                     },
                     body: JSON.stringify({
-                        serviceId,
-                        ...formData,
+                        phone: formData.phone,
+                        address: formData.address,
+                        preferredDate: formData.preferredDate,
+                        problemDescription: formData.problemDescription,
                     }),
                 }
             );

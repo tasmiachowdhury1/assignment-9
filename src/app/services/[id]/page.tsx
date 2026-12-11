@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { getServiceById } from "@/lib/api";
 import BookingForm from "@/components/service/BookingForm";
@@ -20,7 +21,7 @@ interface ServiceDetailsPageProps {
     params: Promise<{ id: string }>;
 }
 
-export default async function ServiceDetailsPage({
+async function ServiceDetailsContent({
     params,
 }: ServiceDetailsPageProps) {
     const { id } = await params;
@@ -36,13 +37,16 @@ export default async function ServiceDetailsPage({
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
                         <Wrench size={30} />
                     </div>
+
                     <h1 className="mt-6 text-3xl font-extrabold text-gray-900">
                         Service Not Found
                     </h1>
+
                     <p className="mt-3 leading-7 text-gray-500">
                         Sorry, this service may no longer be available.
                         Explore our other services to find the right solution.
                     </p>
+
                     <Link
                         href="/services"
                         className="mt-7 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-7 py-3.5 font-bold text-white transition hover:bg-purple-700"
@@ -58,6 +62,7 @@ export default async function ServiceDetailsPage({
         <main className="relative min-h-screen overflow-hidden bg-[#faf8ff]">
             {/* Background glow */}
             <div className="pointer-events-none absolute -left-48 top-40 h-96 w-96 rounded-full bg-purple-200/40 blur-[120px]" />
+
             <div className="pointer-events-none absolute -right-48 top-[650px] h-96 w-96 rounded-full bg-violet-200/40 blur-[120px]" />
 
             <div className="relative mx-auto max-w-7xl px-5 py-10 md:py-14">
@@ -76,9 +81,13 @@ export default async function ServiceDetailsPage({
                     </Link>
 
                     <div className="flex items-center gap-2 text-xs font-semibold text-gray-400">
-                        <Link href="/" className="hover:text-purple-600">Home</Link>
+                        <Link href="/" className="hover:text-purple-600">
+                            Home
+                        </Link>
                         <span>/</span>
-                        <Link href="/services" className="hover:text-purple-600">Services</Link>
+                        <Link href="/services" className="hover:text-purple-600">
+                            Services
+                        </Link>
                         <span>/</span>
                         <span className="text-purple-600">Details</span>
                     </div>
@@ -87,7 +96,7 @@ export default async function ServiceDetailsPage({
                 {/* Main section */}
                 <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
 
-                    {/* Image - vertically centered */}
+                    {/* Image */}
                     <div className="flex h-full items-center">
                         <div className="group relative w-full">
                             <div className="absolute -inset-3 rounded-[2.5rem] bg-purple-200/50 blur-2xl transition duration-500 group-hover:bg-purple-300/50" />
@@ -109,9 +118,12 @@ export default async function ServiceDetailsPage({
                                 <p className="text-sm font-medium text-gray-500">
                                     Quality service, reliable results.
                                 </p>
+
                                 <div className="flex items-center gap-1 text-purple-600">
                                     <Star size={14} fill="currentColor" />
-                                    <span className="text-xs font-bold">FixMate Verified</span>
+                                    <span className="text-xs font-bold">
+                                        FixMate Verified
+                                    </span>
                                 </div>
                             </div>
                         </div>
@@ -142,7 +154,7 @@ export default async function ServiceDetailsPage({
                             {service.description}
                         </p>
 
-                        {/* Compact price card */}
+                        {/* Price card */}
                         <div className="relative mt-6 overflow-hidden rounded-2xl border border-purple-200 bg-white px-6 py-5 shadow-md shadow-purple-100/60">
                             <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-purple-100/80 blur-2xl" />
 
@@ -158,6 +170,7 @@ export default async function ServiceDetailsPage({
                                             ${Number(service.basePrice).toFixed(2)}
                                         </span>
                                     </div>
+
                                     <p className="mt-1 text-xs text-gray-400">
                                         Final price depends on repair requirements.
                                     </p>
@@ -175,9 +188,11 @@ export default async function ServiceDetailsPage({
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                                     <Clock size={21} />
                                 </div>
+
                                 <p className="mt-3 text-[10px] font-bold tracking-wider text-gray-400">
                                     ESTIMATED DURATION
                                 </p>
+
                                 <p className="mt-1 font-extrabold text-gray-900">
                                     {service.estimatedDuration}
                                 </p>
@@ -187,9 +202,11 @@ export default async function ServiceDetailsPage({
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                                     <Wrench size={21} />
                                 </div>
+
                                 <p className="mt-3 text-[10px] font-bold tracking-wider text-gray-400">
                                     SERVICE MODE
                                 </p>
+
                                 <p className="mt-1 font-extrabold capitalize text-gray-900">
                                     {service.serviceMode}
                                 </p>
@@ -199,10 +216,12 @@ export default async function ServiceDetailsPage({
                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                                     <MapPin size={21} />
                                 </div>
+
                                 <div>
                                     <p className="text-[10px] font-bold tracking-wider text-gray-400">
                                         SERVICE AREA
                                     </p>
+
                                     <p className="mt-1 font-extrabold text-gray-900">
                                         {service.serviceArea}
                                     </p>
@@ -220,9 +239,11 @@ export default async function ServiceDetailsPage({
                                 <p className="text-[10px] font-bold tracking-wider text-gray-400">
                                     YOUR SERVICE PROVIDER
                                 </p>
+
                                 <p className="mt-1 truncate font-extrabold text-gray-900">
                                     {service.technicianName}
                                 </p>
+
                                 <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-green-600">
                                     <BadgeCheck size={14} />
                                     Service Professional
@@ -232,13 +253,14 @@ export default async function ServiceDetailsPage({
                             <ShieldCheck size={24} className="shrink-0 text-purple-500" />
                         </div>
 
-                        {/* CTA */}
+                        {/* Booking button */}
                         <a
                             href="#booking"
                             className="group mt-6 flex items-center justify-center gap-3 rounded-2xl bg-purple-600 px-7 py-4 font-bold text-white shadow-lg shadow-purple-200 transition duration-300 hover:-translate-y-1 hover:bg-purple-700 hover:shadow-xl"
                         >
                             <CalendarDays size={19} />
                             Book This Service
+
                             <ArrowRight
                                 size={19}
                                 className="transition-transform group-hover:translate-x-1"
@@ -251,7 +273,7 @@ export default async function ServiceDetailsPage({
                     </div>
                 </div>
 
-                {/* Booking form section */}
+                {/* Booking form */}
                 <section id="booking" className="scroll-mt-24 pt-24">
                     <div className="mx-auto max-w-3xl text-center">
                         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
@@ -286,6 +308,7 @@ export default async function ServiceDetailsPage({
                     <p className="text-sm text-gray-500">
                         Looking for something else?
                     </p>
+
                     <Link
                         href="/services"
                         className="mt-3 inline-flex items-center gap-2 font-bold text-purple-600 transition hover:text-purple-800"
@@ -296,5 +319,23 @@ export default async function ServiceDetailsPage({
                 </div>
             </div>
         </main>
+    );
+}
+
+export default function ServiceDetailsPage({
+    params,
+}: ServiceDetailsPageProps) {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex min-h-screen items-center justify-center bg-[#faf8ff]">
+                    <p className="font-semibold text-purple-600">
+                        Loading service details...
+                    </p>
+                </div>
+            }
+        >
+            <ServiceDetailsContent params={params} />
+        </Suspense>
     );
 }

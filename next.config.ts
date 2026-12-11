@@ -6,8 +6,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
 
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Keep React Compiler enabled
   reactCompiler: true,
 
   images: {

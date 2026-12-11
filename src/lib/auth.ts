@@ -15,7 +15,7 @@ if (!process.env.BETTER_AUTH_SECRET) {
 }
 
 const authBaseURL = (
-    process.env.BETTER_AUTH_URL || "http://localhost:3000"
+    process.env.BETTER_AUTH_URL || "http://localhost:3001"
 ).replace(/\/+$/, "");
 
 const client = new MongoClient(mongoUri);
@@ -32,7 +32,7 @@ export const auth = betterAuth({
     secret: process.env.BETTER_AUTH_SECRET,
 
     trustedOrigins: [
-        "http://localhost:3000",
+        "http://localhost:3001",
         ...(process.env.NEXT_PUBLIC_APP_URL
             ? [process.env.NEXT_PUBLIC_APP_URL]
             : []),

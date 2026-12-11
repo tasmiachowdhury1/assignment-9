@@ -60,7 +60,9 @@ export default function CustomerBookingsPage() {
                 const tokenResult = await authClient.token();
 
                 if (tokenResult.error || !tokenResult.data?.token) {
-                    throw new Error("Unable to verify your account. Please sign in again.");
+                    throw new Error(
+                        "Unable to verify your account. Please sign in again."
+                    );
                 }
 
                 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -70,10 +72,12 @@ export default function CustomerBookingsPage() {
                 }
 
                 const response = await fetch(
-                    `${API_URL.replace(/\/$/, "")}/api/bookings/my`,
+                    `${API_URL.replace(/\/+$/, "")}/api/bookings/my`,
                     {
+                        method: "GET",
                         headers: {
                             Authorization: `Bearer ${tokenResult.data.token}`,
+                            "Content-Type": "application/json",
                         },
                         cache: "no-store",
                     }
@@ -88,14 +92,22 @@ export default function CustomerBookingsPage() {
                 }
 
                 if (isMounted) {
-                    setBookings(result?.bookings || []);
+                    const bookingData = Array.isArray(result?.bookings)
+                        ? result.bookings
+                        : Array.isArray(result?.data)
+                            ? result.data
+                            : [];
+
+                    setBookings(bookingData);
                 }
             } catch (error) {
+                console.error("Fetch Bookings Error:", error);
+
                 if (isMounted) {
                     toast.error(
                         error instanceof Error
                             ? error.message
-                            : "Something went wrong."
+                            : "Could not load your bookings."
                     );
                 }
             } finally {
@@ -116,28 +128,37 @@ export default function CustomerBookingsPage() {
         switch (status.toLowerCase().replaceAll("_", "-")) {
             case "completed":
                 return {
-                    className: "bg-emerald-50 text-emerald-700 border-emerald-100",
+                    className:
+                        "bg-emerald-50 text-emerald-700 border-emerald-100",
                     icon: CheckCircle2,
                 };
+
             case "accepted":
                 return {
-                    className: "bg-blue-50 text-blue-700 border-blue-100",
+                    className:
+                        "bg-blue-50 text-blue-700 border-blue-100",
                     icon: CheckCircle2,
                 };
+
             case "in-progress":
                 return {
-                    className: "bg-purple-50 text-purple-700 border-purple-100",
+                    className:
+                        "bg-purple-50 text-purple-700 border-purple-100",
                     icon: Clock3,
                 };
+
             case "cancelled":
             case "rejected":
                 return {
-                    className: "bg-red-50 text-red-700 border-red-100",
+                    className:
+                        "bg-red-50 text-red-700 border-red-100",
                     icon: XCircle,
                 };
+
             default:
                 return {
-                    className: "bg-amber-50 text-amber-700 border-amber-100",
+                    className:
+                        "bg-amber-50 text-amber-700 border-amber-100",
                     icon: CircleDot,
                 };
         }
@@ -148,7 +169,9 @@ export default function CustomerBookingsPage() {
 
         const parsedDate = new Date(date);
 
-        if (Number.isNaN(parsedDate.getTime())) return date;
+        if (Number.isNaN(parsedDate.getTime())) {
+            return date;
+        }
 
         return parsedDate.toLocaleDateString("en-BD", {
             day: "numeric",
@@ -158,11 +181,14 @@ export default function CustomerBookingsPage() {
     };
 
     const pendingCount = bookings.filter(
-        (booking) => booking.status.toLowerCase() === "requested"
+        (booking) =>
+            booking.status.toLowerCase() === "requested" ||
+            booking.status.toLowerCase() === "pending"
     ).length;
 
     const completedCount = bookings.filter(
-        (booking) => booking.status.toLowerCase() === "completed"
+        (booking) =>
+            booking.status.toLowerCase() === "completed"
     ).length;
 
     if (loading) {
@@ -170,6 +196,7 @@ export default function CustomerBookingsPage() {
             <main className="min-h-screen bg-[#faf8ff] px-5 py-12">
                 <div className="mx-auto max-w-6xl animate-pulse">
                     <div className="mb-10 h-8 w-48 rounded-lg bg-purple-100" />
+
                     <div className="mb-10 h-12 w-72 rounded-lg bg-purple-100" />
 
                     <div className="mb-8 grid gap-5 sm:grid-cols-3">
@@ -201,6 +228,7 @@ export default function CustomerBookingsPage() {
                 {/* Header */}
                 <div className="relative mb-10 overflow-hidden rounded-[2rem] border border-purple-100 bg-white px-7 py-9 shadow-sm sm:px-10 sm:py-11">
                     <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-purple-100/80 blur-[80px]" />
+
                     <div className="pointer-events-none absolute -bottom-32 left-1/3 h-64 w-64 rounded-full bg-violet-100/70 blur-[80px]" />
 
                     <div className="relative flex flex-col justify-between gap-7 sm:flex-row sm:items-center">
@@ -228,6 +256,7 @@ export default function CustomerBookingsPage() {
                         >
                             <Plus size={19} />
                             Book a Service
+
                             <ArrowRight
                                 size={17}
                                 className="transition-transform group-hover:translate-x-1"
@@ -238,12 +267,15 @@ export default function CustomerBookingsPage() {
 
                 {/* Statistics */}
                 <div className="mb-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+                    {/* Total bookings */}
                     <div className="group rounded-2xl border border-purple-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-100/60">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-semibold text-gray-500">
                                     Total Bookings
                                 </p>
+
                                 <h2 className="mt-3 text-3xl font-black text-[#29213d]">
                                     {bookings.length}
                                 </h2>
@@ -253,17 +285,20 @@ export default function CustomerBookingsPage() {
                                 <ClipboardList size={27} />
                             </div>
                         </div>
+
                         <p className="mt-4 text-xs text-gray-400">
                             All your repair service requests
                         </p>
                     </div>
 
+                    {/* Pending bookings */}
                     <div className="group rounded-2xl border border-amber-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-amber-100/50">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-semibold text-gray-500">
                                     Pending Requests
                                 </p>
+
                                 <h2 className="mt-3 text-3xl font-black text-amber-600">
                                     {pendingCount}
                                 </h2>
@@ -273,17 +308,20 @@ export default function CustomerBookingsPage() {
                                 <Clock3 size={27} />
                             </div>
                         </div>
+
                         <p className="mt-4 text-xs text-gray-400">
                             Waiting for technician confirmation
                         </p>
                     </div>
 
+                    {/* Completed bookings */}
                     <div className="group rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg hover:shadow-emerald-100/50 sm:col-span-2 lg:col-span-1">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-sm font-semibold text-gray-500">
                                     Completed Services
                                 </p>
+
                                 <h2 className="mt-3 text-3xl font-black text-emerald-600">
                                     {completedCount}
                                 </h2>
@@ -293,6 +331,7 @@ export default function CustomerBookingsPage() {
                                 <PackageCheck size={27} />
                             </div>
                         </div>
+
                         <p className="mt-4 text-xs text-gray-400">
                             Successfully completed repairs
                         </p>
@@ -305,13 +344,15 @@ export default function CustomerBookingsPage() {
                         <h2 className="text-xl font-extrabold text-[#29213d]">
                             Recent Bookings
                         </h2>
+
                         <p className="mt-1 text-sm text-gray-400">
                             Your repair service history
                         </p>
                     </div>
 
                     <span className="rounded-full border border-purple-100 bg-white px-4 py-2 text-xs font-bold text-purple-600">
-                        {bookings.length} {bookings.length === 1 ? "Booking" : "Bookings"}
+                        {bookings.length}{" "}
+                        {bookings.length === 1 ? "Booking" : "Bookings"}
                     </span>
                 </div>
 
@@ -324,9 +365,11 @@ export default function CustomerBookingsPage() {
 
                         <div className="mb-3 flex items-center justify-center gap-2 text-purple-500">
                             <Sparkles size={15} />
+
                             <span className="text-xs font-bold uppercase tracking-[0.18em]">
                                 Your journey starts here
                             </span>
+
                             <Sparkles size={15} />
                         </div>
 
@@ -345,6 +388,7 @@ export default function CustomerBookingsPage() {
                             className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-200 transition hover:-translate-y-1 hover:bg-purple-700"
                         >
                             Explore Services
+
                             <ArrowRight
                                 size={18}
                                 className="transition-transform group-hover:translate-x-1"
@@ -363,6 +407,7 @@ export default function CustomerBookingsPage() {
                                     className="group overflow-hidden rounded-[1.7rem] border border-purple-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-purple-100/60 sm:p-6"
                                 >
                                     <div className="flex flex-col gap-5 sm:flex-row">
+
                                         {/* Service image */}
                                         <div className="relative h-48 w-full shrink-0 overflow-hidden rounded-2xl bg-purple-50 sm:h-40 sm:w-48">
                                             {booking.serviceImage ? (
@@ -400,49 +445,64 @@ export default function CustomerBookingsPage() {
                                                     className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold capitalize ${statusInfo.className}`}
                                                 >
                                                     <StatusIcon size={14} />
+
                                                     {booking.status.replaceAll("_", " ")}
                                                 </span>
                                             </div>
 
+                                            {/* Booking information */}
                                             <div className="mt-5 grid gap-4 border-t border-purple-50 pt-5 sm:grid-cols-2 lg:grid-cols-3">
+
+                                                {/* Preferred date */}
                                                 <div className="flex items-center gap-3">
                                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                                                         <CalendarDays size={19} />
                                                     </div>
+
                                                     <div>
                                                         <p className="text-[11px] font-medium text-gray-400">
                                                             Preferred Date
                                                         </p>
+
                                                         <p className="mt-1 text-sm font-bold text-gray-800">
                                                             {formatDate(booking.preferredDate)}
                                                         </p>
                                                     </div>
                                                 </div>
 
+                                                {/* Service amount - USD */}
                                                 <div className="flex items-center gap-3">
                                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                                                         <CreditCard size={19} />
                                                     </div>
+
                                                     <div>
                                                         <p className="text-[11px] font-medium text-gray-400">
                                                             Service Amount
                                                         </p>
+
                                                         <p className="mt-1 text-sm font-extrabold text-purple-700">
-                                                            ৳{Number(
-                                                                booking.finalAmount ?? booking.basePrice ?? 0
-                                                            ).toLocaleString("en-BD")}
+                                                            $
+                                                            {Number(
+                                                                booking.finalAmount ??
+                                                                booking.basePrice ??
+                                                                0
+                                                            ).toLocaleString("en-US")}
                                                         </p>
                                                     </div>
                                                 </div>
 
+                                                {/* Payment status */}
                                                 <div className="flex items-center gap-3">
                                                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
                                                         <ShieldCheck size={19} />
                                                     </div>
+
                                                     <div>
                                                         <p className="text-[11px] font-medium text-gray-400">
                                                             Payment Status
                                                         </p>
+
                                                         <p className="mt-1 text-sm font-bold capitalize text-gray-800">
                                                             {booking.paymentStatus || "Unpaid"}
                                                         </p>
@@ -450,9 +510,11 @@ export default function CustomerBookingsPage() {
                                                 </div>
                                             </div>
 
+                                            {/* Footer */}
                                             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-purple-50 pt-4">
                                                 <p className="text-xs text-gray-400">
                                                     Requested on{" "}
+
                                                     <span className="font-semibold text-gray-600">
                                                         {formatDate(booking.createdAt)}
                                                     </span>
@@ -477,6 +539,7 @@ export default function CustomerBookingsPage() {
                 {/* Bottom note */}
                 <div className="mt-8 flex flex-col items-center justify-center gap-2 text-center sm:flex-row">
                     <ShieldCheck size={16} className="text-purple-500" />
+
                     <p className="text-xs text-gray-400">
                         Your booking information is securely managed by FixMate.
                     </p>

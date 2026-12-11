@@ -1,0 +1,342 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+    ArrowLeft,
+    CreditCard,
+    Receipt,
+    CalendarDays,
+    CheckCircle2,
+    Loader2,
+    History,
+} from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+interface Payment {
+    _id: string;
+    bookingId: string;
+    serviceTitle: string;
+    customerName: string;
+    customerEmail: string;
+    technicianName: string;
+    technicianEmail: string;
+    amount: number;
+    currency: string;
+    transactionId: string;
+    stripeSessionId: string;
+    paymentStatus: string;
+    paidAt: string;
+}
+
+export default function CustomerPaymentsPage() {
+    const [payments, setPayments] = useState<Payment[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchPayments = async () => {
+            try {
+                const sessionResult = await authClient.getSession();
+
+                if (!sessionResult.data?.user) {
+                    window.location.href = "/login";
+                    return;
+                }
+
+                if (sessionResult.data.user.role !== "customer") {
+                    toast.error("You are not allowed to access this page.");
+                    window.location.href = "/";
+                    return;
+                }
+
+                const tokenResult = await authClient.token();
+
+                if (tokenResult.error || !tokenResult.data?.token) {
+                    toast.error("Unable to verify your account. Please log in again.");
+                    window.location.href = "/login";
+                    return;
+                }
+
+                const response = await fetch(`${API_URL}/api/payments/my`, {
+                    headers: {
+                        Authorization: `Bearer ${tokenResult.data.token}`,
+                    },
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Failed to load payment history.");
+                }
+
+                setPayments(result.data || []);
+            } catch (error) {
+                console.error("Payment history error:", error);
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Something went wrong while loading payments."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchPayments();
+    }, []);
+
+    const totalPaid = payments.reduce(
+        (total, payment) => total + payment.amount,
+        0
+    );
+
+    const formatDate = (date: string) => {
+        return new Date(date).toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+        });
+    };
+
+    if (loading) {
+        return (
+            <div className="flex min-h-[60vh] items-center justify-center">
+                <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-9 w-9 animate-spin text-purple-600" />
+                    <p className="text-sm text-gray-500">Loading payment history...</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <main className="min-h-screen bg-[#faf8ff] px-4 py-8 sm:px-6 lg:px-10">
+            <div className="mx-auto max-w-7xl">
+                {/* Header */}
+                <div className="mb-8">
+                    <Link
+                        href="/dashboard/customer"
+                        className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-purple-600 transition hover:text-purple-800"
+                    >
+                        <ArrowLeft size={17} />
+                        Back to Dashboard
+                    </Link>
+
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                        <div>
+                            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-purple-600">
+                                Customer Dashboard
+                            </p>
+
+                            <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
+                                Payment History
+                            </h1>
+
+                            <p className="mt-2 text-gray-500">
+                                View and track all your completed payments.
+                            </p>
+                        </div>
+
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+                            <CreditCard size={25} />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Summary Card */}
+                <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
+                        <div className="mb-4 flex items-center justify-between">
+                            <p className="text-sm font-medium text-gray-500">
+                                Total Payments
+                            </p>
+                            <div className="rounded-xl bg-purple-100 p-3 text-purple-600">
+                                <Receipt size={21} />
+                            </div>
+                        </div>
+
+                        <h2 className="text-3xl font-bold text-gray-900">
+                            {payments.length}
+                        </h2>
+
+                        <p className="mt-2 text-sm text-gray-500">
+                            Successful transactions
+                        </p>
+                    </div>
+
+                    <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
+                        <div className="mb-4 flex items-center justify-between">
+                            <p className="text-sm font-medium text-gray-500">
+                                Total Amount Paid
+                            </p>
+                            <div className="rounded-xl bg-green-100 p-3 text-green-600">
+                                <CreditCard size={21} />
+                            </div>
+                        </div>
+
+                        <h2 className="text-3xl font-bold text-gray-900">
+                            ${totalPaid.toFixed(2)}
+                        </h2>
+
+                        <p className="mt-2 text-sm text-gray-500">
+                            Across all completed payments
+                        </p>
+                    </div>
+                </div>
+
+                {/* Payment History */}
+                <div className="overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-sm">
+                    <div className="border-b border-gray-100 px-6 py-5">
+                        <div className="flex items-center gap-3">
+                            <History className="text-purple-600" size={21} />
+                            <h2 className="text-lg font-bold text-gray-900">
+                                Recent Transactions
+                            </h2>
+                        </div>
+                    </div>
+
+                    {payments.length === 0 ? (
+                        <div className="flex flex-col items-center px-6 py-16 text-center">
+                            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100 text-purple-600">
+                                <Receipt size={30} />
+                            </div>
+
+                            <h3 className="text-xl font-bold text-gray-900">
+                                No payments yet
+                            </h3>
+
+                            <p className="mt-2 max-w-md text-sm text-gray-500">
+                                Your successful payments will appear here after you pay for a
+                                completed repair service.
+                            </p>
+
+                            <Link
+                                href="/dashboard/customer/bookings"
+                                className="mt-6 rounded-xl bg-purple-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-purple-700"
+                            >
+                                View My Bookings
+                            </Link>
+                        </div>
+                    ) : (
+                        <>
+                            {/* Desktop Table */}
+                            <div className="hidden overflow-x-auto md:block">
+                                <table className="w-full text-left">
+                                    <thead className="bg-purple-50 text-sm text-gray-600">
+                                        <tr>
+                                            <th className="px-6 py-4 font-semibold">Service</th>
+                                            <th className="px-6 py-4 font-semibold">Technician</th>
+                                            <th className="px-6 py-4 font-semibold">Amount</th>
+                                            <th className="px-6 py-4 font-semibold">
+                                                Transaction ID
+                                            </th>
+                                            <th className="px-6 py-4 font-semibold">Payment Date</th>
+                                            <th className="px-6 py-4 font-semibold">Status</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody className="divide-y divide-gray-100">
+                                        {payments.map((payment) => (
+                                            <tr key={payment._id} className="transition hover:bg-purple-50/50">
+                                                <td className="px-6 py-5">
+                                                    <p className="font-semibold text-gray-900">
+                                                        {payment.serviceTitle}
+                                                    </p>
+                                                </td>
+
+                                                <td className="px-6 py-5 text-sm text-gray-600">
+                                                    {payment.technicianName}
+                                                </td>
+
+                                                <td className="px-6 py-5 font-bold text-gray-900">
+                                                    ${Number(payment.amount).toFixed(2)}
+                                                </td>
+
+                                                <td className="max-w-[180px] truncate px-6 py-5 font-mono text-xs text-gray-500">
+                                                    {payment.transactionId}
+                                                </td>
+
+                                                <td className="px-6 py-5 text-sm text-gray-600">
+                                                    {formatDate(payment.paidAt)}
+                                                </td>
+
+                                                <td className="px-6 py-5">
+                                                    <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1.5 text-xs font-semibold text-green-700">
+                                                        <CheckCircle2 size={14} />
+                                                        Paid
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Mobile Cards */}
+                            <div className="grid gap-4 p-4 md:hidden">
+                                {payments.map((payment) => (
+                                    <div
+                                        key={payment._id}
+                                        className="rounded-xl border border-gray-100 p-4"
+                                    >
+                                        <div className="mb-4 flex items-start justify-between gap-3">
+                                            <div>
+                                                <h3 className="font-bold text-gray-900">
+                                                    {payment.serviceTitle}
+                                                </h3>
+                                                <p className="mt-1 text-sm text-gray-500">
+                                                    {payment.technicianName}
+                                                </p>
+                                            </div>
+
+                                            <span className="shrink-0 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                                                Paid
+                                            </span>
+                                        </div>
+
+                                        <div className="space-y-3 border-t border-gray-100 pt-4 text-sm">
+                                            <div className="flex justify-between gap-3">
+                                                <span className="text-gray-500">Amount</span>
+                                                <span className="font-bold text-gray-900">
+                                                    ${Number(payment.amount).toFixed(2)}
+                                                </span>
+                                            </div>
+
+                                            <div className="flex justify-between gap-3">
+                                                <span className="text-gray-500">Date</span>
+                                                <span className="text-gray-700">
+                                                    {formatDate(payment.paidAt)}
+                                                </span>
+                                            </div>
+
+                                            <div>
+                                                <p className="mb-1 text-gray-500">Transaction ID</p>
+                                                <p className="break-all font-mono text-xs text-gray-600">
+                                                    {payment.transactionId}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </div>
+
+                <div className="mt-6 text-center">
+                    <Link
+                        href="/dashboard/customer/bookings"
+                        className="inline-flex items-center gap-2 text-sm font-semibold text-purple-600 hover:text-purple-800"
+                    >
+                        View My Bookings
+                        <ArrowLeft className="rotate-180" size={16} />
+                    </Link>
+                </div>
+            </div>
+        </main>
+    );
+}
