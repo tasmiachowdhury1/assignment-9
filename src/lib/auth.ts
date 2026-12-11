@@ -2,6 +2,7 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { jwt } from "better-auth/plugins";
 
 const mongoUri = process.env.MONGO_URI;
 
@@ -13,8 +14,12 @@ if (!process.env.BETTER_AUTH_SECRET) {
     throw new Error("BETTER_AUTH_SECRET is missing from environment variables.");
 }
 
+const authBaseURL = (
+    process.env.BETTER_AUTH_URL || "http://localhost:3000"
+).replace(/\/+$/, "");
+
 const client = new MongoClient(mongoUri);
-const db = client.db();
+const db = client.db("fixmateDB");
 
 export const auth = betterAuth({
     appName: "FixMate",
@@ -23,7 +28,7 @@ export const auth = betterAuth({
         client,
     }),
 
-    baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    baseURL: authBaseURL,
     secret: process.env.BETTER_AUTH_SECRET,
 
     trustedOrigins: [
@@ -60,4 +65,19 @@ export const auth = betterAuth({
             },
         },
     },
+
+    plugins: [
+        jwt({
+            jwt: {
+                issuer: authBaseURL,
+                audience: authBaseURL,
+
+                definePayload: ({ user }) => ({
+                    id: user.id,
+                    email: user.email,
+                    role: user.role,
+                }),
+            },
+        }),
+    ],
 });

@@ -1,13 +1,28 @@
-import { getServiceById } from "@/lib/api";
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import { Suspense } from "react";
 
-interface Props {
+import Link from "next/link";
+import { getServiceById } from "@/lib/api";
+import BookingForm from "@/components/service/BookingForm";
+import {
+    ArrowLeft,
+    ArrowRight,
+    Clock,
+    MapPin,
+    ShieldCheck,
+    Wrench,
+    Sparkles,
+    CheckCircle2,
+    CalendarDays,
+    BadgeCheck,
+    Star,
+} from "lucide-react";
+
+interface ServiceDetailsPageProps {
     params: Promise<{ id: string }>;
 }
 
-async function ServiceDetailsContent({ params }: Props) {
+export default async function ServiceDetailsPage({
+    params,
+}: ServiceDetailsPageProps) {
     const { id } = await params;
 
     let service;
@@ -15,145 +30,271 @@ async function ServiceDetailsContent({ params }: Props) {
     try {
         service = await getServiceById(id);
     } catch {
-        notFound();
+        return (
+            <main className="flex min-h-screen items-center justify-center bg-[#faf8ff] px-5 py-20">
+                <div className="w-full max-w-lg rounded-[2rem] border border-purple-100 bg-white p-10 text-center shadow-xl shadow-purple-100/50">
+                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+                        <Wrench size={30} />
+                    </div>
+                    <h1 className="mt-6 text-3xl font-extrabold text-gray-900">
+                        Service Not Found
+                    </h1>
+                    <p className="mt-3 leading-7 text-gray-500">
+                        Sorry, this service may no longer be available.
+                        Explore our other services to find the right solution.
+                    </p>
+                    <Link
+                        href="/services"
+                        className="mt-7 inline-flex items-center gap-2 rounded-xl bg-purple-600 px-7 py-3.5 font-bold text-white transition hover:bg-purple-700"
+                    >
+                        Explore Services <ArrowRight size={18} />
+                    </Link>
+                </div>
+            </main>
+        );
     }
 
     return (
-        <main className="min-h-screen bg-gradient-to-b from-[#f8f6ff] via-[#f4f1fe] to-[#efe9fb] px-5 py-12 md:px-8">
-            <div className="mx-auto max-w-6xl">
+        <main className="relative min-h-screen overflow-hidden bg-[#faf8ff]">
+            {/* Background glow */}
+            <div className="pointer-events-none absolute -left-48 top-40 h-96 w-96 rounded-full bg-purple-200/40 blur-[120px]" />
+            <div className="pointer-events-none absolute -right-48 top-[650px] h-96 w-96 rounded-full bg-violet-200/40 blur-[120px]" />
 
-                <Link
-                    href="/services"
-                    className="mb-8 inline-flex items-center gap-2 font-semibold text-purple-700 transition hover:text-pink-600"
-                >
-                    ← Back to Services
-                </Link>
+            <div className="relative mx-auto max-w-7xl px-5 py-10 md:py-14">
 
-                <div className="overflow-hidden rounded-3xl border border-purple-100 bg-white shadow-xl shadow-purple-100/50">
-
-                    <div className="relative h-64 w-full overflow-hidden bg-purple-50 md:h-[420px]">
-                        <img
-                            src={service.image}
-                            alt={service.title}
-                            className="h-full w-full object-cover"
+                {/* Breadcrumb */}
+                <div className="mb-9 flex flex-wrap items-center justify-between gap-4">
+                    <Link
+                        href="/services"
+                        className="group inline-flex items-center gap-2 rounded-full border border-purple-100 bg-white px-5 py-3 text-sm font-bold text-purple-700 shadow-sm transition hover:border-purple-300 hover:shadow-md"
+                    >
+                        <ArrowLeft
+                            size={17}
+                            className="transition-transform group-hover:-translate-x-1"
                         />
+                        Back to Services
+                    </Link>
 
-                        <div className="absolute left-6 top-6">
-                            <span className="rounded-full border border-white/50 bg-white/90 px-5 py-2 text-sm font-bold text-purple-700 shadow-md backdrop-blur-md">
-                                {service.category}
-                            </span>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-gray-400">
+                        <Link href="/" className="hover:text-purple-600">Home</Link>
+                        <span>/</span>
+                        <Link href="/services" className="hover:text-purple-600">Services</Link>
+                        <span>/</span>
+                        <span className="text-purple-600">Details</span>
+                    </div>
+                </div>
+
+                {/* Main section */}
+                <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+
+                    {/* Image - vertically centered */}
+                    <div className="flex h-full items-center">
+                        <div className="group relative w-full">
+                            <div className="absolute -inset-3 rounded-[2.5rem] bg-purple-200/50 blur-2xl transition duration-500 group-hover:bg-purple-300/50" />
+
+                            <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white p-2 shadow-2xl shadow-purple-200/50">
+                                <img
+                                    src={service.image}
+                                    alt={service.title}
+                                    className="h-[300px] w-full rounded-[1.5rem] object-cover transition duration-700 group-hover:scale-[1.025] sm:h-[400px] lg:h-[510px]"
+                                />
+
+                                <div className="absolute bottom-6 left-6 flex items-center gap-2 rounded-full border border-white/70 bg-white/95 px-4 py-2.5 text-sm font-bold text-gray-800 shadow-lg backdrop-blur-md">
+                                    <CheckCircle2 size={17} className="text-green-500" />
+                                    Professional Service
+                                </div>
+                            </div>
+
+                            <div className="mt-4 flex items-center justify-between px-2">
+                                <p className="text-sm font-medium text-gray-500">
+                                    Quality service, reliable results.
+                                </p>
+                                <div className="flex items-center gap-1 text-purple-600">
+                                    <Star size={14} fill="currentColor" />
+                                    <span className="text-xs font-bold">FixMate Verified</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="p-6 md:p-10">
+                    {/* Service details */}
+                    <div className="flex flex-col">
 
-                        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
-                            <div className="max-w-3xl">
-                                <p className="font-semibold uppercase tracking-widest text-purple-600">
-                                    FixMate Repair Service
-                                </p>
+                        {/* Badges */}
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className="rounded-full border border-purple-100 bg-purple-100/70 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-purple-700">
+                                {service.category}
+                            </span>
 
-                                <h1 className="mt-3 text-3xl font-extrabold leading-tight text-gray-900 md:text-4xl">
-                                    {service.title}
-                                </h1>
+                            <span className="flex items-center gap-2 rounded-full border border-green-100 bg-green-50 px-4 py-2 text-xs font-bold text-green-700">
+                                <span className="h-2 w-2 rounded-full bg-green-500" />
+                                Available Service
+                            </span>
+                        </div>
 
-                                <p className="mt-5 leading-8 text-gray-600">
-                                    {service.description}
-                                </p>
-                            </div>
+                        <h1 className="mt-6 text-4xl font-black leading-[1.15] tracking-tight text-gray-900 sm:text-5xl">
+                            {service.title}
+                        </h1>
 
-                            <div className="min-w-40 rounded-2xl border border-purple-100 bg-gradient-to-br from-purple-50 to-pink-50 p-6">
-                                <p className="text-sm font-medium text-gray-500">
-                                    Starting Price
-                                </p>
+                        <div className="mt-5 h-1.5 w-16 rounded-full bg-purple-500" />
 
-                                <p className="mt-2 text-3xl font-extrabold text-purple-700">
-                                    ${service.basePrice}
-                                </p>
+                        <p className="mt-5 text-base leading-8 text-gray-500">
+                            {service.description}
+                        </p>
+
+                        {/* Compact price card */}
+                        <div className="relative mt-6 overflow-hidden rounded-2xl border border-purple-200 bg-white px-6 py-5 shadow-md shadow-purple-100/60">
+                            <div className="pointer-events-none absolute -right-8 -top-12 h-32 w-32 rounded-full bg-purple-100/80 blur-2xl" />
+
+                            <div className="relative flex flex-wrap items-center justify-between gap-4">
+                                <div>
+                                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-600">
+                                        <Sparkles size={15} />
+                                        Starting Price
+                                    </div>
+
+                                    <div className="mt-2 flex items-baseline gap-2">
+                                        <span className="text-3xl font-black tracking-tight text-gray-900 sm:text-4xl">
+                                            ${Number(service.basePrice).toFixed(2)}
+                                        </span>
+                                    </div>
+                                    <p className="mt-1 text-xs text-gray-400">
+                                        Final price depends on repair requirements.
+                                    </p>
+                                </div>
+
+                                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+                                    <Wrench size={23} />
+                                </div>
                             </div>
                         </div>
 
-                        <div className="mt-10">
-                            <h2 className="text-2xl font-bold text-gray-900">
-                                Service Information
-                            </h2>
-
-                            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-
-                                <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-5">
-                                    <p className="text-sm font-medium text-gray-500">
-                                        Estimated Duration
-                                    </p>
-                                    <p className="mt-2 font-bold text-gray-900">
-                                        {service.estimatedDuration}
-                                    </p>
+                        {/* Information cards */}
+                        <div className="mt-5 grid grid-cols-2 gap-3">
+                            <div className="rounded-2xl border border-purple-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                                    <Clock size={21} />
                                 </div>
+                                <p className="mt-3 text-[10px] font-bold tracking-wider text-gray-400">
+                                    ESTIMATED DURATION
+                                </p>
+                                <p className="mt-1 font-extrabold text-gray-900">
+                                    {service.estimatedDuration}
+                                </p>
+                            </div>
 
-                                <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-5">
-                                    <p className="text-sm font-medium text-gray-500">
-                                        Service Mode
-                                    </p>
-                                    <p className="mt-2 font-bold text-gray-900">
-                                        {service.serviceMode}
-                                    </p>
+                            <div className="rounded-2xl border border-purple-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                                    <Wrench size={21} />
                                 </div>
+                                <p className="mt-3 text-[10px] font-bold tracking-wider text-gray-400">
+                                    SERVICE MODE
+                                </p>
+                                <p className="mt-1 font-extrabold capitalize text-gray-900">
+                                    {service.serviceMode}
+                                </p>
+                            </div>
 
-                                <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-5">
-                                    <p className="text-sm font-medium text-gray-500">
-                                        Service Area
+                            <div className="col-span-2 flex items-center gap-4 rounded-2xl border border-purple-100 bg-white p-4 shadow-sm">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600">
+                                    <MapPin size={21} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-bold tracking-wider text-gray-400">
+                                        SERVICE AREA
                                     </p>
-                                    <p className="mt-2 font-bold text-gray-900">
+                                    <p className="mt-1 font-extrabold text-gray-900">
                                         {service.serviceArea}
                                     </p>
                                 </div>
-
-                                <div className="rounded-2xl border border-purple-100 bg-purple-50/60 p-5 sm:col-span-2 lg:col-span-3">
-                                    <p className="text-sm font-medium text-gray-500">
-                                        Assigned Technician
-                                    </p>
-                                    <p className="mt-2 font-bold text-gray-900">
-                                        {service.technicianName}
-                                    </p>
-                                </div>
-
                             </div>
                         </div>
 
-                        <div className="mt-10 flex flex-col items-center justify-between gap-5 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-500 p-6 text-center sm:flex-row sm:text-left">
-                            <div>
-                                <h2 className="text-xl font-bold text-white">
-                                    Need this repair service?
-                                </h2>
-                                <p className="mt-1 text-sm text-purple-100">
-                                    FixMate makes finding repair services easier.
+                        {/* Technician */}
+                        <div className="mt-5 flex items-center gap-4 rounded-2xl border border-purple-100 bg-white p-4 shadow-sm">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+                                <Wrench size={22} />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                                <p className="text-[10px] font-bold tracking-wider text-gray-400">
+                                    YOUR SERVICE PROVIDER
+                                </p>
+                                <p className="mt-1 truncate font-extrabold text-gray-900">
+                                    {service.technicianName}
+                                </p>
+                                <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-green-600">
+                                    <BadgeCheck size={14} />
+                                    Service Professional
                                 </p>
                             </div>
 
-                            <Link
-                                href="/services"
-                                className="shrink-0 rounded-xl bg-white px-6 py-3 font-bold text-purple-700 shadow-md transition hover:bg-purple-50"
-                            >
-                                Explore More Services
-                            </Link>
+                            <ShieldCheck size={24} className="shrink-0 text-purple-500" />
                         </div>
 
+                        {/* CTA */}
+                        <a
+                            href="#booking"
+                            className="group mt-6 flex items-center justify-center gap-3 rounded-2xl bg-purple-600 px-7 py-4 font-bold text-white shadow-lg shadow-purple-200 transition duration-300 hover:-translate-y-1 hover:bg-purple-700 hover:shadow-xl"
+                        >
+                            <CalendarDays size={19} />
+                            Book This Service
+                            <ArrowRight
+                                size={19}
+                                className="transition-transform group-hover:translate-x-1"
+                            />
+                        </a>
+
+                        <p className="mt-3 text-center text-xs text-gray-400">
+                            Submit your request and wait for technician confirmation.
+                        </p>
                     </div>
+                </div>
+
+                {/* Booking form section */}
+                <section id="booking" className="scroll-mt-24 pt-24">
+                    <div className="mx-auto max-w-3xl text-center">
+                        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+                            <CalendarDays size={26} />
+                        </div>
+
+                        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-purple-600">
+                            Get Started Today
+                        </p>
+
+                        <h2 className="mt-3 text-3xl font-black tracking-tight text-gray-900 sm:text-4xl">
+                            Ready to Book Your{" "}
+                            <span className="text-purple-600">Repair?</span>
+                        </h2>
+
+                        <p className="mx-auto mt-4 max-w-xl leading-7 text-gray-500">
+                            Tell us what needs fixing, provide your details,
+                            and choose a convenient date.
+                        </p>
+                    </div>
+
+                    <div className="mx-auto mt-10 max-w-3xl">
+                        <BookingForm
+                            serviceId={service._id.toString()}
+                            serviceTitle={service.title}
+                        />
+                    </div>
+                </section>
+
+                {/* Bottom link */}
+                <div className="mt-16 border-t border-purple-100 pt-9 text-center">
+                    <p className="text-sm text-gray-500">
+                        Looking for something else?
+                    </p>
+                    <Link
+                        href="/services"
+                        className="mt-3 inline-flex items-center gap-2 font-bold text-purple-600 transition hover:text-purple-800"
+                    >
+                        Explore More Services
+                        <ArrowRight size={18} />
+                    </Link>
                 </div>
             </div>
         </main>
-    );
-}
-
-export default function ServiceDetails({ params }: Props) {
-    return (
-        <Suspense
-            fallback={
-                <div className="min-h-screen bg-gradient-to-b from-[#f8f6ff] to-[#efe9fb] py-20 text-center font-semibold text-purple-600">
-                    Loading service details...
-                </div>
-            }
-        >
-            <ServiceDetailsContent params={params} />
-        </Suspense>
     );
 }

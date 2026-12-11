@@ -18,6 +18,29 @@ export interface Service {
     createdAt: string;
 }
 
+export interface BookingInput {
+    phone: string;
+    address: string;
+    preferredDate: string;
+    problemDescription: string;
+}
+
+export interface Booking {
+    _id: string;
+    serviceId: string;
+    serviceTitle: string;
+    customerId: string;
+    customerEmail: string;
+    phone: string;
+    address: string;
+    preferredDate: string;
+    problemDescription: string;
+    basePrice: number;
+    status: string;
+    paymentStatus: string;
+    createdAt: string;
+}
+
 interface ServicesResponse {
     success: boolean;
     message: string;
@@ -30,6 +53,13 @@ interface ServicesResponse {
     };
 }
 
+interface BookingResponse {
+    success: boolean;
+    message: string;
+    data?: Booking;
+}
+
+// Get all services
 export async function getServices(
     params: Record<string, string> = {}
 ): Promise<ServicesResponse> {
@@ -47,6 +77,7 @@ export async function getServices(
     return response.json();
 }
 
+// Get one service
 export async function getServiceById(
     id: string
 ): Promise<Service> {
@@ -64,6 +95,7 @@ export async function getServiceById(
     return result.data;
 }
 
+// Get featured services
 export async function getFeaturedServices(): Promise<Service[]> {
     const response = await fetch(
         `${API_URL}/api/services/featured`,
@@ -77,4 +109,31 @@ export async function getFeaturedServices(): Promise<Service[]> {
     const result = await response.json();
 
     return result.data;
+}
+
+// Create a repair booking
+export async function createBooking(
+    serviceId: string,
+    bookingData: BookingInput,
+    token: string
+): Promise<BookingResponse> {
+    const response = await fetch(
+        `${API_URL}/api/bookings/${serviceId}`,
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(bookingData),
+        }
+    );
+
+    const result: BookingResponse = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Failed to create booking.");
+    }
+
+    return result;
 }
