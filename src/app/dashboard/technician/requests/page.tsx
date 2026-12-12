@@ -3,7 +3,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { XCircle } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { statusBadgeClass } from "@/lib/status";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -30,6 +32,8 @@ export default function ManageRequestsPage() {
     const [savingId, setSavingId] = useState("");
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [finalAmount, setFinalAmount] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [rejectTarget, setRejectTarget] = useState<Booking | null>(null);
 
     const loadBookings = useCallback(async () => {
         try {
@@ -138,23 +142,14 @@ export default function ManageRequestsPage() {
         updateStatus(selectedBooking._id, "completed", amount);
     };
 
-    const statusStyle = (status: string) => {
-        switch (status) {
-            case "requested":
-                return "bg-yellow-100 text-yellow-700";
-            case "accepted":
-                return "bg-blue-100 text-blue-700";
-            case "in-progress":
-                return "bg-purple-100 text-purple-700";
-            case "completed":
-                return "bg-green-100 text-green-700";
-            case "rejected":
-            case "cancelled":
-                return "bg-red-100 text-red-700";
-            default:
-                return "bg-gray-100 text-gray-700";
-        }
-    };
+    const statusStyle = (status: string) => statusBadgeClass(status);
+
+    const filteredBookings =
+        statusFilter === "all"
+            ? bookings
+            : bookings.filter(
+                  (booking) => booking.status === statusFilter
+              );
 
     if (loading) {
         return (
@@ -197,18 +192,60 @@ export default function ManageRequestsPage() {
                 </div>
             </div>
 
-            {bookings.length === 0 ? (
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4">
+                <label
+                    htmlFor="status-filter"
+                    className="text-sm font-semibold text-gray-600"
+                >
+                    Filter by status
+                </label>
+
+                <select
+                    id="status-filter"
+                    value={statusFilter}
+                    onChange={(event) => setStatusFilter(event.target.value)}
+                    className="cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                >
+                    <option value="all">All</option>
+                    <option value="requested">Requested</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <span className="ml-auto text-sm text-gray-500">
+                    {filteredBookings.length} of {bookings.length} request(s)
+                </span>
+            </div>
+
+            {filteredBookings.length === 0 ? (
                 <div className="rounded-2xl border bg-white px-6 py-16 text-center">
                     <h2 className="text-xl font-semibold text-gray-800">
-                        No repair requests yet
+                        {bookings.length === 0
+                            ? "No repair requests yet"
+                            : "No requests match this filter"}
                     </h2>
                     <p className="mt-2 text-gray-500">
-                        Customer requests assigned to you will appear here.
+                        {bookings.length === 0
+                            ? "Customer requests assigned to you will appear here."
+                            : "Try a different status to see more requests."}
                     </p>
+
+                    {bookings.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => setStatusFilter("all")}
+                            className="mt-5 cursor-pointer rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700"
+                        >
+                            Show All Requests
+                        </button>
+                    )}
                 </div>
             ) : (
                 <div className="space-y-5">
-                    {bookings.map((booking) => (
+                    {filteredBookings.map((booking) => (
                         <div
                             key={booking._id}
                             className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
@@ -282,16 +319,14 @@ export default function ManageRequestsPage() {
                                             onClick={() =>
                                                 updateStatus(booking._id, "accepted")
                                             }
-                                            className="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+                                            className="cursor-pointer rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
                                         >
                                             Accept Request
                                         </button>
                                         <button
                                             disabled={savingId === booking._id}
-                                            onClick={() =>
-                                                updateStatus(booking._id, "rejected")
-                                            }
-                                            className="rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                            onClick={() => setRejectTarget(booking)}
+                                            className="cursor-pointer rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                                         >
                                             Reject
                                         </button>
@@ -304,7 +339,7 @@ export default function ManageRequestsPage() {
                                         onClick={() =>
                                             updateStatus(booking._id, "in-progress")
                                         }
-                                        className="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+                                        className="cursor-pointer rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
                                     >
                                         Start Repair
                                     </button>
@@ -318,7 +353,7 @@ export default function ManageRequestsPage() {
                                                 String(booking.basePrice || "")
                                             );
                                         }}
-                                        className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+                                        className="cursor-pointer rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
                                     >
                                         Complete Repair
                                     </button>
@@ -364,16 +399,69 @@ export default function ManageRequestsPage() {
                                     setSelectedBooking(null);
                                     setFinalAmount("");
                                 }}
-                                className="rounded-xl border px-5 py-2.5 text-sm font-semibold text-gray-600"
+                                className="cursor-pointer rounded-xl border px-5 py-2.5 text-sm font-semibold text-gray-600"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleComplete}
                                 disabled={savingId === selectedBooking._id}
-                                className="rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                                className="cursor-pointer rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
                             >
                                 Confirm Completion
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+            {rejectTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="reject-request-title"
+                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+                    >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
+                            <XCircle size={24} />
+                        </div>
+
+                        <h2
+                            id="reject-request-title"
+                            className="mt-4 text-xl font-bold text-gray-900"
+                        >
+                            Reject this request?
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-6 text-gray-500">
+                            <span className="font-semibold text-gray-700">
+                                {rejectTarget.serviceTitle}
+                            </span>{" "}
+                            from{" "}
+                            {rejectTarget.customerName ||
+                                rejectTarget.customerEmail}{" "}
+                            will be marked as rejected. This cannot be undone.
+                        </p>
+
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setRejectTarget(null)}
+                                className="cursor-pointer rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+                            >
+                                Keep It
+                            </button>
+
+                            <button
+                                type="button"
+                                disabled={savingId === rejectTarget._id}
+                                onClick={() => {
+                                    updateStatus(rejectTarget._id, "rejected");
+                                    setRejectTarget(null);
+                                }}
+                                className="cursor-pointer rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                            >
+                                Yes, Reject
                             </button>
                         </div>
                     </div>

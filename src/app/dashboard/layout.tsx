@@ -136,7 +136,7 @@ export default function DashboardLayout({
 
                     <button
                         onClick={() => setMenuOpen(false)}
-                        className="rounded-lg p-2 text-gray-500 hover:bg-purple-50 md:hidden"
+                        className="cursor-pointer rounded-lg p-2 text-gray-500 hover:bg-purple-50 md:hidden"
                         aria-label="Close menu"
                     >
                         <X size={22} />
@@ -213,7 +213,7 @@ export default function DashboardLayout({
 
                     <button
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50"
+                        className="cursor-pointer flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-500 hover:bg-red-50"
                     >
                         <LogOut size={19} />
                         Sign Out
@@ -227,7 +227,7 @@ export default function DashboardLayout({
                     <div className="flex items-center gap-3">
                         <button
                             onClick={() => setMenuOpen(true)}
-                            className="rounded-lg p-2 text-purple-700 hover:bg-purple-50 md:hidden"
+                            className="cursor-pointer rounded-lg p-2 text-purple-700 hover:bg-purple-50 md:hidden"
                             aria-label="Open menu"
                         >
                             <Menu size={24} />

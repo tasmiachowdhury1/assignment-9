@@ -330,7 +330,7 @@ export default function AddServicePage() {
                     <p className="mt-1">Your service will remain pending until an administrator approves it. Only approved and available services appear publicly.</p>
                 </div>
 
-                <button type="submit" disabled={loading || !user} className="flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-4 font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={loading || !user} className="cursor-pointer flex w-full items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-4 font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60">
                     {loading ? (
                         <>
                             <Loader2 size={20} className="animate-spin" />

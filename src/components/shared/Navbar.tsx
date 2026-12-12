@@ -62,7 +62,7 @@ export function Navbar() {
       setDropdownOpen(false);
       setMobileOpen(false);
 
-      router.push("/login");
+      router.push("/sign-in");
       router.refresh();
     } catch (error) {
       console.error("Sign out error:", error);
@@ -72,7 +72,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="relative z-50 p-3 sm:p-4">
+    <header className="sticky top-0 z-50 bg-[#f7f5ff]/85 p-3 backdrop-blur-md sm:p-4">
       <nav
         aria-label="Main"
         className="mx-auto flex max-w-[1600px] flex-wrap items-center rounded-[28px] bg-white px-5 py-5 shadow-[0_4px_24px_rgba(76,29,149,0.06)] sm:px-6 lg:px-12 lg:py-7"
@@ -217,7 +217,7 @@ export function Navbar() {
                         className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-gray-600 transition hover:bg-purple-50 hover:text-purple-700"
                       >
                         <User size={18} />
-                        My Profile
+                        Update Profile
                       </Link>
 
                       <button
@@ -237,14 +237,14 @@ export function Navbar() {
           ) : (
             <>
               <Link
-                href="/login"
+                href="/sign-in"
                 className="inline-flex h-11 items-center justify-center rounded-full border-2 border-[#7c3aed] px-5 text-[15px] font-medium text-[#7c3aed] transition-colors hover:bg-[#7c3aed]/10 sm:h-12 sm:px-6 lg:text-base"
               >
                 Login
               </Link>
 
               <Link
-                href="/signup"
+                href="/sign-up"
                 className="inline-flex h-11 items-center justify-center rounded-full bg-[#7c3aed] px-5 text-[15px] font-medium text-white transition-colors hover:bg-[#6d28d9] sm:h-12 sm:px-6 lg:text-base"
               >
                 Sign Up
@@ -373,7 +373,7 @@ export function Navbar() {
             ) : (
               <div className="flex gap-3">
                 <Link
-                  href="/login"
+                  href="/sign-in"
                   onClick={() => setMobileOpen(false)}
                   className="flex-1 rounded-full border-2 border-[#7c3aed] py-3 text-center text-sm font-semibold text-[#7c3aed]"
                 >
@@ -381,7 +381,7 @@ export function Navbar() {
                 </Link>
 
                 <Link
-                  href="/signup"
+                  href="/sign-up"
                   onClick={() => setMobileOpen(false)}
                   className="flex-1 rounded-full bg-[#7c3aed] py-3 text-center text-sm font-semibold text-white"
                 >

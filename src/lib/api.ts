@@ -16,6 +16,13 @@ export interface Service {
     approvalStatus: string;
     isAvailable: boolean;
     createdAt: string;
+    technician?: {
+        name: string;
+        image?: string | null;
+        area?: string;
+        bio?: string;
+        role?: string;
+    } | null;
 }
 
 export interface BookingInput {

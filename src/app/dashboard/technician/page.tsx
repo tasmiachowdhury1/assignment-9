@@ -10,9 +10,20 @@ import {
     PlusCircle,
     ArrowRight,
 } from "lucide-react";
+import {
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    Cell,
+} from "recharts";
 import { authClient } from "@/lib/auth-client";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export default function TechnicianDashboard() {
     const [stats, setStats] = useState({
@@ -21,6 +32,8 @@ export default function TechnicianDashboard() {
         pendingRequests: 0,
     });
 
+    const [services, setServices] = useState<any[]>([]);
+    const [requests, setRequests] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -39,10 +52,11 @@ export default function TechnicianDashboard() {
                     Authorization: `Bearer ${token}`,
                 };
 
-                const [servicesResponse, requestsResponse] = await Promise.all([
-                    fetch(`${API_URL}/api/services/mine`, { headers }),
-                    fetch(`${API_URL}/api/bookings/technician`, { headers }),
-                ]);
+                const [servicesResponse, requestsResponse] =
+                    await Promise.all([
+                        fetch(`${API_URL}/api/services/mine`, { headers }),
+                        fetch(`${API_URL}/api/bookings/technician`, { headers }),
+                    ]);
 
                 if (!servicesResponse.ok || !requestsResponse.ok) {
                     throw new Error("Could not load dashboard information.");
@@ -51,15 +65,19 @@ export default function TechnicianDashboard() {
                 const servicesResult = await servicesResponse.json();
                 const requestsResult = await requestsResponse.json();
 
-                const services = servicesResult.data || [];
-                const requests = requestsResult.data || [];
+                const servicesData = servicesResult.data || [];
+                const requestsData = requestsResult.bookings || [];
+
+                setServices(servicesData);
+                setRequests(requestsData);
 
                 setStats({
-                    totalServices: services.length,
-                    approvedServices: services.filter(
-                        (service: any) => service.approvalStatus === "approved"
+                    totalServices: servicesData.length,
+                    approvedServices: servicesData.filter(
+                        (service: any) =>
+                            service.approvalStatus === "approved"
                     ).length,
-                    pendingRequests: requests.filter(
+                    pendingRequests: requestsData.filter(
                         (booking: any) => booking.status === "requested"
                     ).length,
                 });
@@ -72,6 +90,73 @@ export default function TechnicianDashboard() {
 
         loadDashboard();
     }, []);
+
+    const serviceChartData = [
+        {
+            name: "Approved",
+            count: services.filter(
+                (service) => service.approvalStatus === "approved"
+            ).length,
+            color: "#A855F7",
+        },
+        {
+            name: "Pending",
+            count: services.filter(
+                (service) => service.approvalStatus === "pending"
+            ).length,
+            color: "#D946EF",
+        },
+        {
+            name: "Rejected",
+            count: services.filter(
+                (service) => service.approvalStatus === "rejected"
+            ).length,
+            color: "#EC4899",
+        },
+    ];
+
+    const getStatus = (status: string) =>
+        (status || "").toLowerCase().replace(/[_\s]/g, "-");
+
+    const bookingChartData = [
+        {
+            name: "Requested",
+            count: requests.filter(
+                (booking) => getStatus(booking.status) === "requested"
+            ).length,
+            color: "#C084FC",
+        },
+        {
+            name: "Accepted",
+            count: requests.filter(
+                (booking) => getStatus(booking.status) === "accepted"
+            ).length,
+            color: "#A855F7",
+        },
+        {
+            name: "In Progress",
+            count: requests.filter(
+                (booking) => getStatus(booking.status) === "in-progress"
+            ).length,
+            color: "#7C3AED",
+        },
+        {
+            name: "Completed",
+            count: requests.filter(
+                (booking) => getStatus(booking.status) === "completed"
+            ).length,
+            color: "#D946EF",
+        },
+        {
+            name: "Cancelled/Rejected",
+            count: requests.filter((booking) =>
+                ["cancelled", "canceled", "rejected"].includes(
+                    getStatus(booking.status)
+                )
+            ).length,
+            color: "#EC4899",
+        },
+    ];
 
     const cards = [
         {
@@ -96,14 +181,17 @@ export default function TechnicianDashboard() {
 
     return (
         <div className="mx-auto max-w-7xl space-y-8">
+            {/* Header */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <p className="mb-2 text-sm font-semibold text-purple-600">
                         TECHNICIAN PANEL
                     </p>
+
                     <h2 className="text-3xl font-extrabold text-gray-900">
                         Dashboard Overview
                     </h2>
+
                     <p className="mt-2 text-gray-500">
                         Manage your repair services and customer requests.
                     </p>
@@ -118,6 +206,7 @@ export default function TechnicianDashboard() {
                 </Link>
             </div>
 
+            {/* Statistics Cards */}
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {cards.map((card) => {
                     const Icon = card.icon;
@@ -147,10 +236,145 @@ export default function TechnicianDashboard() {
                 })}
             </div>
 
+            {/* Dashboard Charts */}
+            <div className="grid gap-6 lg:grid-cols-2">
+                {/* Service Overview */}
+                <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
+                    <div className="mb-6">
+                        <h3 className="text-xl font-bold text-gray-900">
+                            Service Overview
+                        </h3>
+                        <p className="mt-1 text-sm text-gray-500">
+                            Track the approval status of your services.
+                        </p>
+                    </div>
+
+                    {loading ? (
+                        <div className="flex h-64 items-center justify-center text-gray-400">
+                            Loading chart...
+                        </div>
+                    ) : (
+                        <ResponsiveContainer width="100%" height={280}>
+                            <BarChart
+                                data={serviceChartData}
+                                margin={{ top: 10, right: 10, left: -20, bottom: 5 }}
+                            >
+                                <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    vertical={false}
+                                    stroke="#F3E8FF"
+                                />
+                                <XAxis
+                                    dataKey="name"
+                                    tick={{ fill: "#6B7280", fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
+                                <YAxis
+                                    allowDecimals={false}
+                                    tick={{ fill: "#6B7280", fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
+                                <Tooltip
+                                    cursor={{ fill: "#FAF5FF" }}
+                                    contentStyle={{
+                                        borderRadius: "12px",
+                                        border: "1px solid #E9D5FF",
+                                    }}
+                                />
+                                <Bar
+                                    dataKey="count"
+                                    name="Services"
+                                    radius={[8, 8, 0, 0]}
+                                    barSize={45}
+                                >
+                                    {serviceChartData.map((entry) => (
+                                        <Cell
+                                            key={entry.name}
+                                            fill={entry.color}
+                                        />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    )}
+                </div>
+
+                {/* Booking Overview */}
+                <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm">
+                    <div className="mb-6">
+                        <h3 className="text-xl font-bold text-gray-900">
+                            Booking Overview
+                        </h3>
+                        <p className="mt-1 text-sm text-gray-500">
+                            Track the progress of customer repair requests.
+                        </p>
+                    </div>
+
+                    {loading ? (
+                        <div className="flex h-64 items-center justify-center text-gray-400">
+                            Loading chart...
+                        </div>
+                    ) : (
+                        <ResponsiveContainer width="100%" height={280}>
+                            <BarChart
+                                data={bookingChartData}
+                                margin={{ top: 10, right: 10, left: -20, bottom: 5 }}
+                            >
+                                <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    vertical={false}
+                                    stroke="#F3E8FF"
+                                />
+                                <XAxis
+                                    dataKey="name"
+                                    tick={{ fill: "#6B7280", fontSize: 10 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    interval={0}
+                                    angle={-15}
+                                    textAnchor="end"
+                                    height={55}
+                                />
+                                <YAxis
+                                    allowDecimals={false}
+                                    tick={{ fill: "#6B7280", fontSize: 12 }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
+                                <Tooltip
+                                    cursor={{ fill: "#FAF5FF" }}
+                                    contentStyle={{
+                                        borderRadius: "12px",
+                                        border: "1px solid #E9D5FF",
+                                    }}
+                                />
+                                <Bar
+                                    dataKey="count"
+                                    name="Bookings"
+                                    radius={[8, 8, 0, 0]}
+                                    barSize={35}
+                                >
+                                    {bookingChartData.map((entry) => (
+                                        <Cell
+                                            key={entry.name}
+                                            fill={entry.color}
+                                        />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    )}
+                </div>
+            </div>
+
+            {/* Manage Work */}
             <div className="rounded-2xl border border-purple-100 bg-white p-6 shadow-sm md:p-8">
                 <h3 className="text-xl font-bold text-gray-900">
                     Manage Your Work
                 </h3>
+
                 <p className="mt-2 text-gray-500">
                     Quickly access your services and incoming repair requests.
                 </p>
@@ -164,13 +388,17 @@ export default function TechnicianDashboard() {
                             <div className="rounded-xl bg-purple-100 p-3 text-purple-700">
                                 <Wrench size={23} />
                             </div>
+
                             <div>
-                                <h4 className="font-bold text-gray-800">My Services</h4>
+                                <h4 className="font-bold text-gray-800">
+                                    My Services
+                                </h4>
                                 <p className="mt-1 text-sm text-gray-500">
                                     View and manage your listings.
                                 </p>
                             </div>
                         </div>
+
                         <ArrowRight className="text-purple-500 transition group-hover:translate-x-1" />
                     </Link>
 
@@ -182,13 +410,17 @@ export default function TechnicianDashboard() {
                             <div className="rounded-xl bg-pink-100 p-3 text-pink-600">
                                 <ClipboardList size={23} />
                             </div>
+
                             <div>
-                                <h4 className="font-bold text-gray-800">Manage Requests</h4>
+                                <h4 className="font-bold text-gray-800">
+                                    Manage Requests
+                                </h4>
                                 <p className="mt-1 text-sm text-gray-500">
                                     Review and update repair jobs.
                                 </p>
                             </div>
                         </div>
+
                         <ArrowRight className="text-pink-500 transition group-hover:translate-x-1" />
                     </Link>
                 </div>

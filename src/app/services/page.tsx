@@ -5,6 +5,7 @@ import { getServices, type Service } from "@/lib/api";
 interface Props {
     searchParams: Promise<{
         search?: string;
+        q?: string;
         category?: string;
         serviceMode?: string;
         sort?: string;
@@ -19,7 +20,8 @@ async function ServicesContent({ searchParams }: Props) {
 
     try {
         const result = await getServices({
-            search: params.search || "",
+            // The hero search box submits ?q=, the filter bar submits ?search=.
+            search: params.search || params.q || "",
             category: params.category || "",
             serviceMode: params.serviceMode || "",
             sort: params.sort || "newest",
@@ -58,7 +60,7 @@ async function ServicesContent({ searchParams }: Props) {
                 >
                     <input
                         name="search"
-                        defaultValue={params.search || ""}
+                        defaultValue={params.search || params.q || ""}
                         placeholder="Search services..."
                         className="rounded-lg border border-purple-100 p-3 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
                     />
@@ -101,7 +103,7 @@ async function ServicesContent({ searchParams }: Props) {
                     <div className="flex flex-wrap gap-3 md:col-span-4">
                         <button
                             type="submit"
-                            className="rounded-lg bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700"
+                            className="cursor-pointer rounded-lg bg-purple-600 px-6 py-3 font-semibold text-white transition hover:bg-purple-700"
                         >
                             Search Services
                         </button>

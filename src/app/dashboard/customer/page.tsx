@@ -2,7 +2,10 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { statusBadgeClass } from "@/lib/status";
+import { toast } from "sonner";
 import {
     CalendarDays,
     Clock,
@@ -16,36 +19,40 @@ import {
     Sparkles,
 } from "lucide-react";
 
-const stats = [
-    {
-        title: "Total Bookings",
-        value: "—",
-        description: "All your repair requests",
-        icon: CalendarDays,
-        color: "bg-purple-100 text-purple-600",
-    },
-    {
-        title: "Pending Bookings",
-        value: "—",
-        description: "Waiting for technician",
-        icon: Clock,
-        color: "bg-amber-100 text-amber-600",
-    },
-    {
-        title: "Completed Jobs",
-        value: "—",
-        description: "Successfully completed",
-        icon: CheckCircle2,
-        color: "bg-green-100 text-green-600",
-    },
-    {
-        title: "Total Payments",
-        value: "—",
-        description: "Your payment history",
-        icon: CreditCard,
-        color: "bg-blue-100 text-blue-600",
-    },
-];
+import {
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    Cell,
+} from "recharts";
+
+const API_URL = (
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
+
+type Booking = {
+    _id: string;
+    serviceTitle?: string;
+    serviceImage?: string;
+    technicianName?: string;
+    preferredDate?: string;
+    basePrice?: number;
+    finalAmount?: number | null;
+    status: string;
+    paymentStatus?: string;
+    createdAt?: string;
+};
+
+type Payment = {
+    _id: string;
+    amount?: number;
+    serviceTitle?: string;
+    paymentStatus?: string;
+};
 
 const quickLinks = [
     {
@@ -76,8 +83,79 @@ const quickLinks = [
 
 export default function CustomerDashboard() {
     const { data: session, isPending } = authClient.useSession();
-
     const user = session?.user;
+
+    const [bookings, setBookings] = useState<Booking[]>([]);
+    const [payments, setPayments] = useState<Payment[]>([]);
+    const [dataLoading, setDataLoading] = useState(true);
+
+    useEffect(() => {
+        if (!user) return;
+
+        let cancelled = false;
+
+        const loadDashboard = async () => {
+            try {
+                setDataLoading(true);
+
+                const { data: tokenData } = await authClient.token();
+                const token = tokenData?.token;
+
+                if (!token) {
+                    throw new Error("Authentication token not found.");
+                }
+
+                const headers = {
+                    Authorization: `Bearer ${token}`,
+                };
+
+                const [bookingsResponse, paymentsResponse] =
+                    await Promise.all([
+                        fetch(`${API_URL}/api/bookings/my`, {
+                            headers,
+                            cache: "no-store",
+                        }),
+                        fetch(`${API_URL}/api/payments/my`, {
+                            headers,
+                            cache: "no-store",
+                        }),
+                    ]);
+
+                if (!bookingsResponse.ok || !paymentsResponse.ok) {
+                    throw new Error("Could not load dashboard information.");
+                }
+
+                const bookingsResult = await bookingsResponse.json();
+                const paymentsResult = await paymentsResponse.json();
+
+                if (!cancelled) {
+                    setBookings(
+                        bookingsResult.bookings ||
+                        bookingsResult.data ||
+                        []
+                    );
+
+                    setPayments(paymentsResult.data || []);
+                }
+            } catch (error) {
+                console.error("Customer Dashboard Error:", error);
+
+                if (!cancelled) {
+                    toast.error("Could not load your dashboard information.");
+                }
+            } finally {
+                if (!cancelled) {
+                    setDataLoading(false);
+                }
+            }
+        };
+
+        loadDashboard();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [user?.id]);
 
     if (isPending) {
         return (
@@ -86,14 +164,13 @@ export default function CustomerDashboard() {
                     <div className="h-10 w-72 rounded-xl bg-purple-100" />
                     <div className="h-5 w-96 max-w-full rounded-lg bg-purple-100" />
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                        {stats.map((item) => (
+                        {[1, 2, 3, 4].map((item) => (
                             <div
-                                key={item.title}
+                                key={item}
                                 className="h-36 rounded-2xl bg-white"
                             />
                         ))}
                     </div>
-                    <div className="h-72 rounded-2xl bg-white" />
                 </div>
             </main>
         );
@@ -104,14 +181,17 @@ export default function CustomerDashboard() {
             <main className="flex min-h-[70vh] items-center justify-center bg-[#faf8ff] px-5">
                 <div className="max-w-md rounded-3xl border border-purple-100 bg-white p-8 text-center shadow-sm">
                     <UserRound className="mx-auto mb-4 text-purple-600" size={40} />
+
                     <h1 className="text-2xl font-bold text-[#29213d]">
                         Please Sign In
                     </h1>
+
                     <p className="mt-2 text-gray-500">
                         Sign in to access your customer dashboard.
                     </p>
+
                     <Link
-                        href="/login"
+                        href="/sign-in"
                         className="mt-6 inline-flex rounded-full bg-purple-600 px-7 py-3 font-semibold text-white transition hover:bg-purple-700"
                     >
                         Sign In
@@ -120,6 +200,89 @@ export default function CustomerDashboard() {
             </main>
         );
     }
+
+    const totalBookings = bookings.length;
+
+    const pendingBookings = bookings.filter(
+        (booking) => booking.status === "requested"
+    ).length;
+
+    const completedJobs = bookings.filter(
+        (booking) => booking.status === "completed"
+    ).length;
+
+    const totalPayments = payments.length;
+
+    const stats = [
+        {
+            title: "Total Bookings",
+            value: totalBookings,
+            description: "All your repair requests",
+            icon: CalendarDays,
+            color: "bg-purple-100 text-purple-600",
+        },
+        {
+            title: "Pending Bookings",
+            value: pendingBookings,
+            description: "Waiting for technician",
+            icon: Clock,
+            color: "bg-amber-100 text-amber-600",
+        },
+        {
+            title: "Completed Jobs",
+            value: completedJobs,
+            description: "Successfully completed",
+            icon: CheckCircle2,
+            color: "bg-green-100 text-green-600",
+        },
+        {
+            title: "Total Payments",
+            value: totalPayments,
+            description: "Successful transactions",
+            icon: CreditCard,
+            color: "bg-blue-100 text-blue-600",
+        },
+    ];
+
+    const recentBookings = [...bookings]
+        .sort(
+            (a, b) =>
+                new Date(b.createdAt || 0).getTime() -
+                new Date(a.createdAt || 0).getTime()
+        )
+        .slice(0, 3);
+
+    const bookingChartData = [
+        {
+            name: "Requested",
+            count: bookings.filter((b) => b.status === "requested").length,
+            color: "#C084FC",
+        },
+        {
+            name: "Accepted",
+            count: bookings.filter((b) => b.status === "accepted").length,
+            color: "#A855F7",
+        },
+        {
+            name: "In Progress",
+            count: bookings.filter((b) => b.status === "in-progress").length,
+            color: "#7C3AED",
+        },
+        {
+            name: "Completed",
+            count: bookings.filter((b) => b.status === "completed").length,
+            color: "#D946EF",
+        },
+        {
+            name: "Cancelled",
+            count: bookings.filter(
+                (b) => b.status === "cancelled" || b.status === "rejected"
+            ).length,
+            color: "#EC4899",
+        },
+    ];
+
+    const getStatusColor = (status: string) => statusBadgeClass(status);
 
     return (
         <main className="min-h-screen bg-[#faf8ff] px-5 py-12 sm:px-8 lg:px-12">
@@ -163,6 +326,7 @@ export default function CustomerDashboard() {
                         <h2 className="text-xl font-bold text-[#29213d]">
                             Your Overview
                         </h2>
+
                         <p className="mt-1 text-sm text-gray-500">
                             A quick look at your repair activity.
                         </p>
@@ -181,14 +345,16 @@ export default function CustomerDashboard() {
                                         <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${item.color}`}>
                                             <Icon size={23} />
                                         </div>
+
                                         <span className="text-3xl font-extrabold text-[#29213d]">
-                                            {item.value}
+                                            {dataLoading ? "..." : item.value}
                                         </span>
                                     </div>
 
                                     <h3 className="mt-5 font-bold text-[#29213d]">
                                         {item.title}
                                     </h3>
+
                                     <p className="mt-1 text-sm text-gray-500">
                                         {item.description}
                                     </p>
@@ -198,12 +364,82 @@ export default function CustomerDashboard() {
                     </div>
                 </section>
 
+                {/* Booking Statistics Chart */}
+                <section className="mt-10 rounded-3xl border border-purple-100 bg-white p-6 shadow-sm sm:p-8">
+                    <div className="mb-6">
+                        <h2 className="text-xl font-bold text-[#29213d]">
+                            Booking Statistics
+                        </h2>
+
+                        <p className="mt-1 text-sm text-gray-500">
+                            Overview of your repair booking statuses.
+                        </p>
+                    </div>
+
+                    {dataLoading ? (
+                        <div className="h-[280px] animate-pulse rounded-2xl bg-purple-50" />
+                    ) : bookings.length === 0 ? (
+                        <div className="flex h-[250px] items-center justify-center text-sm text-gray-500">
+                            No booking statistics available yet.
+                        </div>
+                    ) : (
+                        <ResponsiveContainer width="100%" height={280}>
+                            <BarChart
+                                data={bookingChartData}
+                                margin={{
+                                    top: 10,
+                                    right: 20,
+                                    left: 0,
+                                    bottom: 10,
+                                }}
+                            >
+                                <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    vertical={false}
+                                />
+
+                                <XAxis
+                                    dataKey="name"
+                                    tick={{
+                                        fill: "#6b7280",
+                                        fontSize: 12,
+                                    }}
+                                />
+
+                                <YAxis
+                                    allowDecimals={false}
+                                    tick={{
+                                        fill: "#6b7280",
+                                        fontSize: 12,
+                                    }}
+                                />
+
+                                <Tooltip />
+
+                                <Bar
+                                    dataKey="count"
+                                    name="Bookings"
+                                    radius={[8, 8, 0, 0]}
+                                >
+                                    {bookingChartData.map((item) => (
+                                        <Cell
+                                            key={item.name}
+                                            fill={item.color}
+                                        />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    )}
+                </section>
+
                 {/* Quick Links */}
                 <section className="mt-12">
                     <div className="mb-5">
                         <h2 className="text-xl font-bold text-[#29213d]">
                             Quick Actions
                         </h2>
+
                         <p className="mt-1 text-sm text-gray-500">
                             Everything you need, just one click away.
                         </p>
@@ -227,6 +463,7 @@ export default function CustomerDashboard() {
                                         <h3 className="font-bold text-[#29213d]">
                                             {item.title}
                                         </h3>
+
                                         <ArrowRight
                                             size={17}
                                             className="shrink-0 text-purple-500 transition group-hover:translate-x-1"
@@ -249,6 +486,7 @@ export default function CustomerDashboard() {
                             <h2 className="text-xl font-bold text-[#29213d]">
                                 Recent Bookings
                             </h2>
+
                             <p className="mt-1 text-sm text-gray-500">
                                 Keep track of your latest repair requests.
                             </p>
@@ -263,30 +501,87 @@ export default function CustomerDashboard() {
                         </Link>
                     </div>
 
-                    <div className="mt-7 flex flex-col items-center justify-center rounded-2xl border border-dashed border-purple-200 bg-[#fcfaff] px-5 py-12 text-center">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
-                            <CalendarDays size={30} />
-                        </div>
+                    <div className="mt-7 space-y-4">
+                        {dataLoading ? (
+                            <div className="animate-pulse space-y-4">
+                                <div className="h-20 rounded-2xl bg-purple-50" />
+                                <div className="h-20 rounded-2xl bg-purple-50" />
+                            </div>
+                        ) : recentBookings.length > 0 ? (
+                            recentBookings.map((booking) => (
+                                <div
+                                    key={booking._id}
+                                    className="flex flex-col justify-between gap-4 rounded-2xl border border-purple-100 bg-[#fcfaff] p-5 sm:flex-row sm:items-center"
+                                >
+                                    <div className="flex items-center gap-4">
+                                        {booking.serviceImage ? (
+                                            <img
+                                                src={booking.serviceImage}
+                                                alt={booking.serviceTitle || "Repair service"}
+                                                className="h-16 w-16 rounded-xl object-cover"
+                                            />
+                                        ) : (
+                                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+                                                <Wrench size={26} />
+                                            </div>
+                                        )}
 
-                        <h3 className="mt-5 text-lg font-bold text-[#29213d]">
-                            Your bookings will appear here
-                        </h3>
+                                        <div>
+                                            <h3 className="font-bold text-[#29213d]">
+                                                {booking.serviceTitle || "Repair Service"}
+                                            </h3>
 
-                        <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
-                            Once you request a repair service, you can see its
-                            details and track its status here.
-                        </p>
+                                            <p className="mt-1 text-sm text-gray-500">
+                                                Technician: {booking.technicianName || "Not assigned"}
+                                            </p>
 
-                        <Link
-                            href="/services"
-                            className="mt-6 inline-flex items-center gap-2 rounded-full bg-purple-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-purple-700"
-                        >
-                            Book a Repair
-                            <ArrowRight size={17} />
-                        </Link>
+                                            <p className="mt-1 text-xs text-gray-400">
+                                                Preferred date: {booking.preferredDate || "Not specified"}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+                                        <span
+                                            className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${getStatusColor(booking.status)}`}
+                                        >
+                                            {booking.status.replace("-", " ")}
+                                        </span>
+
+                                        <span className="font-bold text-[#29213d]">
+                                            ${Number(
+                                                booking.finalAmount ?? booking.basePrice ?? 0
+                                            ).toFixed(2)}
+                                        </span>
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-purple-200 bg-[#fcfaff] px-5 py-12 text-center">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+                                    <CalendarDays size={30} />
+                                </div>
+
+                                <h3 className="mt-5 text-lg font-bold text-[#29213d]">
+                                    No bookings found
+                                </h3>
+
+                                <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
+                                    Your repair requests will appear here once
+                                    you book a service.
+                                </p>
+
+                                <Link
+                                    href="/services"
+                                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-purple-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-purple-700"
+                                >
+                                    Book a Repair
+                                    <ArrowRight size={17} />
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </section>
-
             </div>
         </main>
     );

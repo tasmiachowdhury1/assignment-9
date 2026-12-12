@@ -53,6 +53,7 @@ export function Hero() {
             <form
               className="relative mt-8 max-w-[34rem] sm:mt-10"
               role="search"
+              action="/services"
               method="get"
             >
               <label htmlFor="hero-search" className="sr-only">
@@ -78,7 +79,7 @@ export function Hero() {
 
               <button
                 type="submit"
-                className="absolute right-1.5 top-1/2 flex h-[calc(100%-12px)] -translate-y-1/2 items-center justify-center rounded-full bg-[#7C3AED] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#6D28D9] sm:px-7"
+                className="cursor-pointer absolute right-1.5 top-1/2 flex h-[calc(100%-12px)] -translate-y-1/2 items-center justify-center rounded-full bg-[#7C3AED] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#6D28D9] sm:px-7"
               >
                 Search
               </button>

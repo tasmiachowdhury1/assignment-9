@@ -15,6 +15,7 @@ import {
     CalendarDays,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/auth-helpers";
 import { toast } from "sonner";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -58,7 +59,9 @@ export default function CustomerPaymentsPage() {
 
                 if (sessionResult.data.user.role !== "customer") {
                     toast.error("Only customers can access this page.");
-                    window.location.href = "/dashboard";
+                    window.location.href = getDashboardPath(
+                        sessionResult.data.user.role ?? undefined
+                    );
                     return;
                 }
 

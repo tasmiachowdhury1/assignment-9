@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -20,6 +19,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import {
+    AUTH_ERROR_MESSAGES,
+    getAuthErrorMessage,
+    getDashboardPath,
+} from "@/lib/auth-helpers";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -27,6 +31,7 @@ export default function LoginPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [socialLoading, setSocialLoading] = useState("");
+    const [callbackUrl, setCallbackUrl] = useState<string | null>(null);
 
     const [formData, setFormData] = useState({
         email: "",
@@ -34,17 +39,56 @@ export default function LoginPage() {
         rememberMe: true,
     });
 
-    const getDashboardPath = (role?: string) => {
-        switch (role) {
-            case "customer":
-                return "/dashboard/customer";
-            case "technician":
-                return "/dashboard/technician";
-            case "admin":
-                return "/dashboard/admin";
-            default:
-                return "/";
+    // Social sign-in failures are redirected back to /sign-in?error=<code>.
+    // `callbackUrl` carries the page the visitor originally wanted.
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const error = params.get("error");
+        const callback = params.get("callbackUrl");
+
+        // Only ever follow same-origin relative paths.
+        if (
+            callback &&
+            callback.startsWith("/") &&
+            !callback.startsWith("//")
+        ) {
+            setCallbackUrl(callback);
         }
+
+        if (!error) return;
+
+        toast.error(getAuthErrorMessage(error));
+
+        // Drop the code so a refresh does not toast it again, but keep the
+        // callback target for the post-login redirect.
+        const next = new URLSearchParams();
+        if (callback) next.set("callbackUrl", callback);
+        const query = next.toString();
+
+        window.history.replaceState(
+            {},
+            "",
+            window.location.pathname + (query ? `?${query}` : "")
+        );
+    }, []);
+
+    const redirectByRole = async () => {
+        if (callbackUrl) {
+            router.replace(callbackUrl);
+            router.refresh();
+            return;
+        }
+
+        const sessionResult = await authClient.getSession();
+
+        if (sessionResult.error || !sessionResult.data?.user) {
+            throw new Error("Could not retrieve your account information.");
+        }
+
+        const role = sessionResult.data.user.role as string | undefined;
+
+        router.replace(getDashboardPath(role));
+        router.refresh();
     };
 
     const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
@@ -72,14 +116,9 @@ export default function LoginPage() {
                 );
             }
 
-            const sessionResult = await authClient.getSession();
-
-            const role = sessionResult.data?.user?.role;
-
             toast.success("Welcome back! Login successful.");
 
-            router.replace(getDashboardPath(role as any));
-            router.refresh();
+            await redirectByRole();
         } catch (error) {
             toast.error(
                 error instanceof Error
@@ -94,26 +133,38 @@ export default function LoginPage() {
     const handleSocialLogin = async (
         provider: "google" | "github"
     ) => {
-        if (socialLoading) return;
+        if (socialLoading || loading) return;
 
         setSocialLoading(provider);
 
         try {
             const result = await authClient.signIn.social({
                 provider,
-                callbackURL: "/",
+                callbackURL: callbackUrl
+                    ? `/auth/callback?callbackUrl=${encodeURIComponent(
+                          callbackUrl
+                      )}`
+                    : "/auth/callback",
+                errorCallbackURL: "/sign-in",
             });
 
+            // better-auth resolves errors instead of throwing them; without
+            // this check the button would stay stuck on "Connecting...".
             if (result.error) {
+                const { code, message } = result.error;
                 throw new Error(
-                    result.error.message || `${provider} login failed.`
+                    (code && AUTH_ERROR_MESSAGES[code]) ||
+                        message ||
+                        `${provider} login failed.`
                 );
             }
+
+            // On success better-auth redirects the browser away from here.
         } catch (error) {
             toast.error(
                 error instanceof Error
                     ? error.message
-                    : "Social login failed."
+                    : `${provider} login failed.`
             );
             setSocialLoading("");
         }
@@ -122,34 +173,27 @@ export default function LoginPage() {
     return (
         <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-[#faf8ff] px-5 py-12 sm:py-16">
 
-            {/* Background Glow */}
             <div className="pointer-events-none absolute -left-40 top-10 -z-10 h-80 w-80 rounded-full bg-purple-200/30 blur-3xl" />
             <div className="pointer-events-none absolute -right-40 bottom-0 -z-10 h-96 w-96 rounded-full bg-violet-200/30 blur-3xl" />
 
-            {/* Background Doodles */}
             <Sparkles className="pointer-events-none absolute left-[8%] top-[12%] h-8 w-8 rotate-12 text-purple-300/60" />
             <Star className="pointer-events-none absolute right-[12%] top-[18%] h-7 w-7 text-purple-300/50" />
             <Plus className="pointer-events-none absolute bottom-[15%] left-[12%] h-8 w-8 rotate-12 text-purple-300/60" />
             <CircleDot className="pointer-events-none absolute bottom-[18%] right-[9%] h-9 w-9 text-purple-300/50" />
             <Heart className="pointer-events-none absolute bottom-[35%] left-[20%] h-6 w-6 -rotate-12 text-purple-300/40" />
 
-            {/* Main Card */}
             <div className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-purple-100 bg-white shadow-xl shadow-purple-100/60 lg:grid-cols-2">
 
-                {/* Left Side */}
                 <div className="relative hidden overflow-hidden bg-[#f3edff] p-12 lg:flex lg:flex-col lg:justify-between xl:p-14">
 
-                    {/* Decorative Glow */}
                     <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-purple-200/50 blur-3xl" />
                     <div className="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-violet-200/50 blur-3xl" />
 
-                    {/* Doodles */}
                     <Sparkles className="pointer-events-none absolute right-12 top-24 h-9 w-9 rotate-12 text-purple-300/70" />
                     <Star className="pointer-events-none absolute bottom-40 right-12 h-7 w-7 text-purple-300/70" />
                     <Plus className="pointer-events-none absolute bottom-24 left-12 h-8 w-8 text-purple-300/60" />
                     <CircleDot className="pointer-events-none absolute right-28 top-1/2 h-8 w-8 text-purple-300/50" />
 
-                    {/* Logo */}
                     <Link
                         href="/"
                         className="relative inline-flex w-fit items-center gap-3"
@@ -163,7 +207,6 @@ export default function LoginPage() {
                         </span>
                     </Link>
 
-                    {/* Main Content */}
                     <div className="relative z-10">
                         <span className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white/70 px-4 py-2 text-sm font-semibold text-purple-700">
                             <Sparkles size={15} />
@@ -184,7 +227,6 @@ export default function LoginPage() {
                             with FixMate.
                         </p>
 
-                        {/* Info Card */}
                         <div className="mt-10 rounded-2xl border border-purple-100 bg-white/80 p-6 shadow-sm backdrop-blur-sm">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
@@ -203,16 +245,13 @@ export default function LoginPage() {
                         </div>
                     </div>
 
-                    {/* Copyright */}
                     <p className="relative text-sm text-gray-500">
                         © 2026 FixMate. All rights reserved.
                     </p>
                 </div>
 
-                {/* Right Side */}
                 <div className="relative p-7 sm:p-10 md:p-14">
 
-                    {/* Mobile Logo */}
                     <Link
                         href="/"
                         className="mb-9 inline-flex items-center gap-2 text-xl font-extrabold text-purple-700 lg:hidden"
@@ -221,7 +260,6 @@ export default function LoginPage() {
                         FixMate
                     </Link>
 
-                    {/* Heading */}
                     <div className="mb-9 text-center lg:text-left">
                         <span className="inline-flex items-center gap-2 rounded-full bg-purple-50 px-4 py-2 text-sm font-semibold text-purple-700">
                             <Sparkles size={15} />
@@ -229,7 +267,7 @@ export default function LoginPage() {
                         </span>
 
                         <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-[#29213d] sm:text-4xl">
-                            Login to Your Account
+                            Sign In to Your Account
                         </h2>
 
                         <p className="mt-3 text-sm leading-6 text-gray-500">
@@ -237,10 +275,8 @@ export default function LoginPage() {
                         </p>
                     </div>
 
-                    {/* Login Form */}
                     <form onSubmit={handleLogin} className="space-y-5">
 
-                        {/* Email */}
                         <div>
                             <label
                                 htmlFor="email"
@@ -273,7 +309,6 @@ export default function LoginPage() {
                             </div>
                         </div>
 
-                        {/* Password */}
                         <div>
                             <label
                                 htmlFor="password"
@@ -304,7 +339,6 @@ export default function LoginPage() {
                                     className="w-full rounded-xl border border-purple-100 bg-[#faf8ff] py-3.5 pl-12 pr-12 text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-purple-400 focus:ring-4 focus:ring-purple-100/70"
                                 />
 
-                                {/* Show / Hide Password */}
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
@@ -320,7 +354,6 @@ export default function LoginPage() {
                             </div>
                         </div>
 
-                        {/* Remember Me */}
                         <div className="flex items-center justify-between gap-3">
                             <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-600">
                                 <input
@@ -338,13 +371,12 @@ export default function LoginPage() {
                             </label>
                         </div>
 
-                        {/* Login Button */}
                         <button
                             type="submit"
                             disabled={loading || !!socialLoading}
                             className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-purple-200/70 transition duration-300 hover:-translate-y-0.5 hover:bg-purple-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {loading ? "Logging in..." : "Login"}
+                            {loading ? "Signing in..." : "Sign In"}
 
                             {!loading && (
                                 <ArrowRight
@@ -355,7 +387,6 @@ export default function LoginPage() {
                         </button>
                     </form>
 
-                    {/* Divider */}
                     <div className="my-7 flex items-center gap-4">
                         <div className="h-px flex-1 bg-purple-100" />
 
@@ -366,10 +397,8 @@ export default function LoginPage() {
                         <div className="h-px flex-1 bg-purple-100" />
                     </div>
 
-                    {/* Social Login */}
                     <div className="grid grid-cols-2 gap-4">
 
-                        {/* Google Button */}
                         <button
                             type="button"
                             disabled={!!socialLoading || loading}
@@ -381,28 +410,15 @@ export default function LoginPage() {
                                 className="h-5 w-5"
                                 aria-hidden="true"
                             >
-                                <path
-                                    fill="#4285F4"
-                                    d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.9 6.1-14.9Z"
-                                />
-                                <path
-                                    fill="#34A853"
-                                    d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44Z"
-                                />
-                                <path
-                                    fill="#FBBC05"
-                                    d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z"
-                                />
-                                <path
-                                    fill="#EA4335"
-                                    d="M24 12.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.9 29.5 5 24 5 16 5 9.2 9.5 5.8 15.1l6.8 5.2c1.6-4.8 6.1-7.4 11.4-7.4Z"
-                                />
+                                <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.9 6.1-14.9Z" />
+                                <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44Z" />
+                                <path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z" />
+                                <path fill="#EA4335" d="M24 12.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.9 29.5 5 24 5 16 5 9.2 9.5 5.8 15.1l6.8 5.2c1.6-4.8 6.1-7.4 11.4-7.4Z" />
                             </svg>
 
                             {socialLoading === "google" ? "Connecting..." : "Google"}
                         </button>
 
-                        {/* GitHub Button */}
                         <button
                             type="button"
                             disabled={!!socialLoading || loading}
@@ -422,14 +438,13 @@ export default function LoginPage() {
                         </button>
                     </div>
 
-                    {/* Register Link */}
                     <p className="mt-9 text-center text-sm text-gray-500">
                         Don't have an account?{" "}
                         <Link
-                            href="/signup"
+                            href="/sign-up"
                             className="cursor-pointer font-bold text-purple-700 transition hover:text-purple-500"
                         >
-                            Create Account
+                            Sign Up
                         </Link>
                     </p>
                 </div>

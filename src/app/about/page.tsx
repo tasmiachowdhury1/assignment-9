@@ -69,14 +69,10 @@ export default function AboutPage() {
     return (
         <main className="overflow-hidden bg-[#faf8ff] text-[#29213d]">
 
-            {/* Hero Section */}
             <section className="relative isolate overflow-hidden px-6 py-24 text-center md:py-32">
 
-                {/* Ambient glow */}
                 <div className="pointer-events-none absolute -left-24 top-10 -z-10 h-72 w-72 rounded-full bg-purple-200/35 blur-[100px]" />
                 <div className="pointer-events-none absolute -right-24 bottom-0 -z-10 h-80 w-80 rounded-full bg-violet-200/40 blur-[110px]" />
-
-                {/* Doodles */}
                 <Sparkles className="pointer-events-none absolute left-[9%] top-24 h-8 w-8 rotate-12 text-purple-300/70" />
                 <Star className="pointer-events-none absolute right-[12%] top-32 h-7 w-7 rotate-12 text-purple-300/70" />
                 <Plus className="pointer-events-none absolute left-[17%] bottom-24 h-7 w-7 text-purple-300/60" />
@@ -139,15 +135,12 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Our Story */}
             <section className="relative isolate overflow-hidden bg-white px-6 py-20 md:py-24">
 
                 <Sparkles className="pointer-events-none absolute right-[8%] top-16 h-7 w-7 text-purple-200" />
                 <Plus className="pointer-events-none absolute bottom-16 left-[5%] h-8 w-8 text-purple-200" />
 
                 <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
-
-                    {/* Story illustration */}
                     <div className="relative mx-auto w-full max-w-xl">
 
                         <div className="absolute -left-5 -top-5 h-28 w-28 rounded-full bg-purple-100/70 blur-2xl" />
@@ -198,7 +191,6 @@ export default function AboutPage() {
                             </div>
                         </div>
 
-                        {/* Floating label */}
                         <div className="absolute -bottom-6 right-2 rounded-2xl border border-purple-100 bg-white px-5 py-4 shadow-lg sm:right-8">
                             <div className="flex items-center gap-3">
                                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
@@ -218,7 +210,6 @@ export default function AboutPage() {
                         <Star className="pointer-events-none absolute -right-4 top-10 h-7 w-7 rotate-12 text-purple-300" />
                     </div>
 
-                    {/* Story text */}
                     <div className="pt-5 lg:pt-0">
                         <span className="inline-flex rounded-full border border-purple-100 bg-purple-50 px-5 py-2 text-sm font-semibold text-purple-700">
                             Our Story
@@ -261,7 +252,6 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Mission & Vision */}
             <section className="relative isolate overflow-hidden bg-[#faf8ff] px-6 py-20 md:py-24">
 
                 <Sparkles className="pointer-events-none absolute left-[8%] top-16 h-7 w-7 text-purple-200" />
@@ -327,7 +317,6 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* What We Do */}
             <section className="relative isolate overflow-hidden bg-white px-6 py-20 md:py-24">
 
                 <div className="pointer-events-none absolute -right-20 top-20 h-64 w-64 rounded-full bg-purple-100/60 blur-[100px]" />
@@ -394,7 +383,6 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Our Values */}
             <section className="relative isolate overflow-hidden bg-[#faf8ff] px-6 py-20 md:py-24">
 
                 <Sparkles className="pointer-events-none absolute right-[8%] top-20 h-7 w-7 text-purple-200" />
@@ -445,16 +433,13 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            {/* Final CTA */}
             <section className="relative isolate overflow-hidden bg-white px-6 py-20 md:py-24">
 
                 <div className="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-purple-100 bg-[#f3edff] px-7 py-16 text-center shadow-sm md:px-16">
 
-                    {/* CTA glow */}
                     <div className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full bg-purple-200/60 blur-[90px]" />
                     <div className="pointer-events-none absolute -bottom-24 -right-20 h-64 w-64 rounded-full bg-violet-200/60 blur-[90px]" />
 
-                    {/* CTA doodles */}
                     <Sparkles className="pointer-events-none absolute left-[10%] top-10 h-8 w-8 text-purple-300" />
                     <Star className="pointer-events-none absolute right-[12%] top-12 h-7 w-7 text-purple-300" />
                     <Heart className="pointer-events-none absolute bottom-10 left-[20%] h-6 w-6 text-purple-300" />

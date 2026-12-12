@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/auth-helpers";
+import { paymentBadgeClass } from "@/lib/status";
 import {
     CalendarDays,
     CreditCard,
@@ -43,8 +45,65 @@ export default function CustomerBookingsPage() {
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(true);
     const [payingBookingId, setPayingBookingId] = useState<string | null>(null);
+    const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
+    const [cancelling, setCancelling] = useState(false);
 
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+    // Cancel is only allowed while the job is still "requested".
+    const handleCancelBooking = async () => {
+        if (!cancelTarget || !API_URL) return;
+
+        try {
+            setCancelling(true);
+
+            const tokenResult = await authClient.token();
+
+            if (tokenResult.error || !tokenResult.data?.token) {
+                throw new Error("Please sign in again to cancel a booking.");
+            }
+
+            const response = await fetch(
+                `${API_URL.replace(/\/+$/, "")}/api/bookings/${cancelTarget._id}/cancel`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${tokenResult.data.token}`,
+                    },
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result?.message || "Could not cancel this booking."
+                );
+            }
+
+            const cancelledId = cancelTarget._id;
+
+            setBookings((previous) =>
+                previous.map((booking) =>
+                    booking._id === cancelledId
+                        ? { ...booking, status: "cancelled" }
+                        : booking
+                )
+            );
+
+            setCancelTarget(null);
+            toast.success("Your booking request has been cancelled.");
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Could not cancel this booking."
+            );
+        } finally {
+            setCancelling(false);
+        }
+    };
 
     useEffect(() => {
         let isMounted = true;
@@ -61,7 +120,9 @@ export default function CustomerBookingsPage() {
 
                 if (sessionResult.data.user.role !== "customer") {
                     toast.error("This page is only available to customers.");
-                    window.location.href = "/dashboard";
+                    window.location.href = getDashboardPath(
+                        sessionResult.data.user.role ?? undefined
+                    );
                     return;
                 }
 
@@ -198,32 +259,36 @@ export default function CustomerBookingsPage() {
         switch (status.toLowerCase().replaceAll("_", "-")) {
             case "completed":
                 return {
-                    className: "bg-emerald-50 text-emerald-700 border-emerald-100",
+                    className: "bg-green-100 text-green-700 border-green-100",
                     icon: CheckCircle2,
                 };
 
             case "accepted":
                 return {
-                    className: "bg-blue-50 text-blue-700 border-blue-100",
+                    className: "bg-indigo-100 text-indigo-700 border-indigo-100",
                     icon: CheckCircle2,
                 };
 
             case "in-progress":
                 return {
-                    className: "bg-purple-50 text-purple-700 border-purple-100",
+                    className: "bg-amber-100 text-amber-700 border-amber-100",
                     icon: CircleDot,
                 };
 
             case "cancelled":
             case "rejected":
                 return {
-                    className: "bg-red-50 text-red-700 border-red-100",
+                    className:
+                        status.toLowerCase() === "cancelled"
+                            ? "bg-gray-100 text-gray-600 border-gray-100"
+                            : "bg-red-100 text-red-700 border-red-100",
                     icon: XCircle,
                 };
 
             default:
+                // requested
                 return {
-                    className: "bg-amber-50 text-amber-700 border-amber-100",
+                    className: "bg-blue-100 text-blue-700 border-blue-100",
                     icon: CircleDot,
                 };
         }
@@ -574,8 +639,14 @@ export default function CustomerBookingsPage() {
                                                         <p className="text-[11px] font-medium text-gray-400">
                                                             Payment Status
                                                         </p>
-                                                        <p className="mt-1 text-sm font-bold capitalize text-gray-800">
-                                                            {booking.paymentStatus || "unpaid"}
+                                                        <p
+                                                            className={`mt-1 inline-flex rounded-full border px-2.5 py-1 text-[11px] font-bold capitalize ${paymentBadgeClass(
+                                                                booking.paymentStatus ||
+                                                                    "unpaid"
+                                                            )}`}
+                                                        >
+                                                            {booking.paymentStatus ||
+                                                                "unpaid"}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -591,12 +662,31 @@ export default function CustomerBookingsPage() {
                                                 </p>
 
                                                 <div className="flex flex-wrap items-center gap-4">
+                                                    {/* Cancel - only while still requested */}
+                                                    {booking.status
+                                                        .toLowerCase()
+                                                        .replaceAll("_", "-") ===
+                                                        "requested" && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setCancelTarget(
+                                                                    { ...booking }
+                                                                )
+                                                            }
+                                                            className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-5 py-2.5 text-xs font-bold text-red-600 transition hover:bg-red-50"
+                                                        >
+                                                            <XCircle size={15} />
+                                                            Cancel Request
+                                                        </button>
+                                                    )}
+
                                                     {/* Pay Now button */}
                                                     {isCompleted && !isPaid && (
                                                         <button
                                                             onClick={() => handlePayNow(booking)}
                                                             disabled={payingBookingId !== null}
-                                                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                                            className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-200 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
                                                         >
                                                             {payingBookingId === booking._id ? (
                                                                 <>
@@ -644,6 +734,55 @@ export default function CustomerBookingsPage() {
                     </p>
                 </div>
             </div>
+
+            {cancelTarget && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="cancel-booking-title"
+                        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+                    >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-600">
+                            <XCircle size={24} />
+                        </div>
+
+                        <h2
+                            id="cancel-booking-title"
+                            className="mt-4 text-xl font-bold text-gray-900"
+                        >
+                            Cancel this request?
+                        </h2>
+
+                        <p className="mt-2 text-sm leading-6 text-gray-500">
+                            <span className="font-semibold text-gray-700">
+                                {cancelTarget.serviceTitle}
+                            </span>{" "}
+                            will be marked as cancelled. The technician will no
+                            longer accept this job.
+                        </p>
+
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setCancelTarget(null)}
+                                className="cursor-pointer rounded-xl border border-gray-200 px-5 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+                            >
+                                Keep Request
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleCancelBooking}
+                                disabled={cancelling}
+                                className="cursor-pointer rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                            >
+                                {cancelling ? "Cancelling..." : "Yes, Cancel It"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </main>
     );
 }

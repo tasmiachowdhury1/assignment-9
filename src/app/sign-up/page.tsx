@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,6 +17,10 @@ import {
     HardHat,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import {
+    AUTH_ERROR_MESSAGES,
+    getAuthErrorMessage,
+} from "@/lib/auth-helpers";
 import { toast } from "sonner";
 
 export default function SignUpPage() {
@@ -32,6 +36,53 @@ export default function SignUpPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [socialLoading, setSocialLoading] = useState("");
+
+    // Social sign-up failures are redirected back to /sign-up?error=<code>.
+    useEffect(() => {
+        const error = new URLSearchParams(window.location.search).get("error");
+
+        if (!error) return;
+
+        toast.error(getAuthErrorMessage(error));
+
+        // Drop the code so a refresh does not toast it again.
+        window.history.replaceState({}, "", window.location.pathname);
+    }, []);
+
+    const handleSocialSignUp = async (
+        provider: "google" | "github"
+    ) => {
+        if (isLoading || socialLoading) return;
+
+        setSocialLoading(provider);
+
+        try {
+            const result = await authClient.signIn.social({
+                provider,
+                callbackURL: "/auth/callback",
+                errorCallbackURL: "/sign-up",
+            });
+
+            if (result.error) {
+                const { code, message } = result.error;
+
+                throw new Error(
+                    (code && AUTH_ERROR_MESSAGES[code]) ||
+                    message ||
+                    `${provider} sign-up failed.`
+                );
+            }
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : `${provider} sign-up failed.`
+            );
+
+            setSocialLoading("");
+        }
+    };
 
     const handleSignUp = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -263,7 +314,7 @@ export default function SignUpPage() {
                             {/* Role */}
                             <div>
                                 <label className="mb-2 block text-sm font-semibold text-[#29213d]">
-                                    Register As <span className="text-red-500">*</span>
+                                    Sign Up As <span className="text-red-500">*</span>
                                 </label>
 
                                 <div className="grid grid-cols-2 gap-3">
@@ -387,7 +438,7 @@ export default function SignUpPage() {
                                 disabled={isLoading}
                                 className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-purple-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {isLoading ? "Creating Account..." : "Create Account"}
+                                {isLoading ? "Creating Account..." : "Sign Up"}
 
                                 {!isLoading && (
                                     <ArrowRight
@@ -398,13 +449,69 @@ export default function SignUpPage() {
                             </button>
                         </form>
 
+                        {/* Google sign-up */}
+                        <div className="my-6 flex items-center gap-4">
+                            <div className="h-px flex-1 bg-purple-100" />
+
+                            <span className="text-xs font-semibold tracking-wider text-gray-400">
+                                OR CONTINUE WITH
+                            </span>
+
+                            <div className="h-px flex-1 bg-purple-100" />
+                        </div>
+
+
+                        <div className="grid grid-cols-2 gap-3">
+                            {/* Google */}
+                            <button
+                                type="button"
+                                disabled={isLoading || !!socialLoading}
+                                onClick={() => handleSocialSignUp("google")}
+                                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-purple-100 bg-white py-3.5 text-sm font-bold text-[#29213d] transition hover:border-purple-200 hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <svg
+                                    viewBox="0 0 48 48"
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                >
+                                    <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5h6.6c3.9-3.6 6.1-8.9 6.1-14.9Z" />
+                                    <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.2C9.2 39.5 16 44 24 44Z" />
+                                    <path fill="#FBBC05" d="M12.6 27.7a12 12 0 0 1 0-7.4v-5.2H5.8a20 20 0 0 0 0 17.8l6.8-5.2Z" />
+                                    <path fill="#EA4335" d="M24 12.9c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.9 29.5 5 24 5 16 5 9.2 9.5 5.8 15.1l6.8 5.2c1.6-4.8 6.1-7.4 11.4-7.4Z" />
+                                </svg>
+                                <span>
+                                    {socialLoading === "google" ? "Connecting..." : "Google"}
+                                </span>
+                            </button>
+
+                            {/* GitHub */}
+                            <button
+                                type="button"
+                                disabled={isLoading || !!socialLoading}
+                                onClick={() => handleSocialSignUp("github")}
+                                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-purple-100 bg-white py-3.5 text-sm font-bold text-[#29213d] transition hover:border-purple-200 hover:bg-purple-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    className="h-5 w-5"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.93.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.77 1.15 2.99 0 4.29-2.61 5.24-5.1 5.51.4.35.76 1.02.76 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+                                </svg>
+
+                                {socialLoading === "github" ? "Connecting..." : "GitHub"}
+                            </button>
+                        </div>
+
+
                         <p className="mt-6 text-center text-sm text-gray-500">
                             Already have an account?{" "}
                             <Link
-                                href="/login"
+                                href="/sign-in"
                                 className="cursor-pointer font-bold text-purple-600 hover:text-purple-700"
                             >
-                                Log in
+                                Sign In
                             </Link>
                         </p>
 

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getServiceById } from "@/lib/api";
 import BookingForm from "@/components/service/BookingForm";
+import RequestRepairButton from "@/components/service/RequestRepairButton";
 import {
     ArrowLeft,
     ArrowRight,
@@ -231,8 +232,19 @@ async function ServiceDetailsContent({
 
                         {/* Technician */}
                         <div className="mt-5 flex items-center gap-4 rounded-2xl border border-purple-100 bg-white p-4 shadow-sm">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
-                                <Wrench size={22} />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-purple-100 text-purple-600">
+                                {service.technician?.image ? (
+                                    <img
+                                        src={service.technician.image}
+                                        alt={
+                                            service.technician.name ||
+                                            service.technicianName
+                                        }
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <Wrench size={22} />
+                                )}
                             </div>
 
                             <div className="min-w-0 flex-1">
@@ -241,8 +253,17 @@ async function ServiceDetailsContent({
                                 </p>
 
                                 <p className="mt-1 truncate font-extrabold text-gray-900">
-                                    {service.technicianName}
+                                    {service.technician?.name ||
+                                        service.technicianName}
                                 </p>
+
+                                {(service.technician?.area ||
+                                    service.serviceArea) && (
+                                    <p className="mt-1 truncate text-xs font-semibold text-gray-500">
+                                        {service.technician?.area ||
+                                            service.serviceArea}
+                                    </p>
+                                )}
 
                                 <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-green-600">
                                     <BadgeCheck size={14} />
@@ -253,23 +274,14 @@ async function ServiceDetailsContent({
                             <ShieldCheck size={24} className="shrink-0 text-purple-500" />
                         </div>
 
+                        {service.technician?.bio && (
+                            <p className="mt-3 rounded-2xl border border-purple-100 bg-purple-50/60 p-4 text-sm leading-6 text-gray-600">
+                                {service.technician.bio}
+                            </p>
+                        )}
+
                         {/* Booking button */}
-                        <a
-                            href="#booking"
-                            className="group mt-6 flex items-center justify-center gap-3 rounded-2xl bg-purple-600 px-7 py-4 font-bold text-white shadow-lg shadow-purple-200 transition duration-300 hover:-translate-y-1 hover:bg-purple-700 hover:shadow-xl"
-                        >
-                            <CalendarDays size={19} />
-                            Book This Service
-
-                            <ArrowRight
-                                size={19}
-                                className="transition-transform group-hover:translate-x-1"
-                            />
-                        </a>
-
-                        <p className="mt-3 text-center text-xs text-gray-400">
-                            Submit your request and wait for technician confirmation.
-                        </p>
+                        <RequestRepairButton />
                     </div>
                 </div>
 

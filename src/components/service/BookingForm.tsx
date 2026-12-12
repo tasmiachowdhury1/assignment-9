@@ -7,7 +7,7 @@ import {
     type ChangeEvent,
     type FormEvent,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import {
@@ -21,6 +21,7 @@ import {
     CheckCircle2,
     UserRound,
     Wrench,
+    Lock,
 } from "lucide-react";
 
 interface BookingFormProps {
@@ -28,11 +29,20 @@ interface BookingFormProps {
     serviceTitle: string;
 }
 
+type ProfileUser = {
+    role?: "customer" | "technician" | "admin";
+};
+
 export default function BookingForm({
     serviceId,
     serviceTitle,
 }: BookingFormProps) {
     const router = useRouter();
+    const pathname = usePathname();
+
+    const { data: session, isPending } = authClient.useSession();
+    const role =
+        (session?.user as ProfileUser | undefined)?.role || "customer";
 
     const [loading, setLoading] = useState(false);
     const [localToday, setLocalToday] = useState("");
@@ -152,6 +162,81 @@ export default function BookingForm({
 
     const inputClass =
         "w-full rounded-xl border border-purple-100 bg-[#faf9ff] py-3.5 pl-12 pr-4 text-sm font-medium text-gray-800 outline-none transition duration-300 placeholder:font-normal placeholder:text-gray-400 hover:border-purple-200 focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-100";
+
+    if (isPending) {
+        return (
+            <section
+                id="booking"
+                className="rounded-[2rem] border border-purple-100 bg-white p-6 shadow-xl shadow-purple-100/60 sm:p-9"
+                aria-busy="true"
+            >
+                <div className="h-8 w-56 animate-pulse rounded bg-purple-100" />
+                <div className="mt-4 h-4 w-full max-w-md animate-pulse rounded bg-purple-50" />
+                <div className="mt-8 h-64 w-full animate-pulse rounded-2xl bg-purple-50" />
+            </section>
+        );
+    }
+
+    // Logged-out visitors are sent to the sign-in page and returned here.
+    if (!session?.user) {
+        return (
+            <section
+                id="booking"
+                className="rounded-[2rem] border border-purple-100 bg-white p-8 text-center shadow-xl shadow-purple-100/60 sm:p-11"
+            >
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-100 text-purple-600">
+                    <Lock size={26} />
+                </div>
+
+                <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+                    Sign in to request this repair
+                </h2>
+
+                <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
+                    Only signed-in customers can send a repair request. We will
+                    bring you right back to this page afterwards.
+                </p>
+
+                <button
+                    type="button"
+                    onClick={() =>
+                        router.push(
+                            `/sign-in?callbackUrl=${encodeURIComponent(pathname)}`
+                        )
+                    }
+                    className="mt-6 cursor-pointer rounded-2xl bg-purple-600 px-7 py-3.5 font-bold text-white shadow-lg shadow-purple-200 transition hover:bg-purple-700"
+                >
+                    Sign In to Continue
+                </button>
+            </section>
+        );
+    }
+
+    // Technicians and admins may never send repair requests.
+    if (role !== "customer") {
+        return (
+            <section
+                id="booking"
+                className="rounded-[2rem] border border-purple-100 bg-white p-8 text-center shadow-xl shadow-purple-100/60 sm:p-11"
+            >
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-600">
+                    <ShieldCheck size={26} />
+                </div>
+
+                <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+                    Only customers can request a repair
+                </h2>
+
+                <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
+                    You are signed in as a{" "}
+                    <span className="font-bold capitalize text-purple-700">
+                        {role}
+                    </span>
+                    . Switch to a customer account to send repair requests.
+                </p>
+            </section>
+        );
+    }
 
     return (
         <section
@@ -364,7 +449,7 @@ export default function BookingForm({
                             id="problemDescription"
                             name="problemDescription"
                             required
-                            minLength={10}
+                            minLength={20}
                             maxLength={1000}
                             rows={5}
                             value={formData.problemDescription}
@@ -375,7 +460,7 @@ export default function BookingForm({
                     </div>
 
                     <div className="mt-2 flex items-center justify-between text-xs text-gray-400">
-                        <span>Minimum 10 characters</span>
+                        <span>Minimum 20 characters</span>
                         <span>
                             {formData.problemDescription.length}/1000
                         </span>
@@ -408,7 +493,7 @@ export default function BookingForm({
                 <button
                     type="submit"
                     disabled={loading || !localToday}
-                    className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-purple-600 px-6 py-4 font-extrabold text-white shadow-lg shadow-purple-200 transition duration-300 hover:-translate-y-1 hover:bg-purple-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                    className="cursor-pointer group flex w-full items-center justify-center gap-3 rounded-2xl bg-purple-600 px-6 py-4 font-extrabold text-white shadow-lg shadow-purple-200 transition duration-300 hover:-translate-y-1 hover:bg-purple-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                 >
                     {loading ? (
                         <>

@@ -16,19 +16,16 @@ import {
 export default function ContactPage() {
     return (
         <main className="relative isolate overflow-hidden bg-[#f3effc] px-4 py-16 sm:px-6 lg:px-8">
-            {/* Ambient glow decorations */}
             <div className="pointer-events-none absolute -left-32 top-20 -z-10 h-72 w-72 rounded-full bg-purple-200/30 blur-[100px]" />
             <div className="pointer-events-none absolute -right-32 top-80 -z-10 h-80 w-80 rounded-full bg-violet-200/30 blur-[110px]" />
             <div className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-64 w-64 rounded-full bg-purple-100/40 blur-[100px]" />
 
-            {/* Decorative doodles */}
             <Sparkles className="pointer-events-none absolute left-[8%] top-32 h-7 w-7 text-purple-300/60" />
             <Star className="pointer-events-none absolute right-[10%] top-48 h-6 w-6 rotate-12 text-purple-300/60" />
             <Heart className="pointer-events-none absolute bottom-32 left-[10%] h-6 w-6 -rotate-12 text-purple-300/50" />
             <Plus className="pointer-events-none absolute bottom-40 right-[12%] h-7 w-7 text-purple-300/60" />
 
             <div className="relative mx-auto max-w-6xl">
-                {/* Heading */}
                 <div className="mb-12 text-center">
                     <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-purple-100 bg-white px-4 py-2 text-sm font-semibold text-purple-600 shadow-sm">
                         <MessageCircle size={16} />
@@ -45,10 +42,8 @@ export default function ContactPage() {
                         Reach out to us and our team will get back to you.
                     </p>
                 </div>
-
-                {/* Contact card */}
                 <div className="grid overflow-hidden rounded-3xl border border-purple-100 bg-white shadow-[0_12px_45px_rgba(91,56,145,0.08)] md:grid-cols-2">
-                    {/* Left contact information */}
+
                     <div className="bg-[#ded2f7] p-7 sm:p-10 lg:p-12">
                         <div className="mb-9">
                             <span className="mb-3 inline-flex rounded-full border border-purple-100 bg-white px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-purple-600">
@@ -66,7 +61,7 @@ export default function ContactPage() {
                         </div>
 
                         <div className="space-y-7">
-                            {/* Email */}
+
                             <div className="flex items-start gap-4">
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-100 bg-white text-purple-600 shadow-sm">
                                     <Mail size={21} />
@@ -81,7 +76,6 @@ export default function ContactPage() {
                                 </div>
                             </div>
 
-                            {/* Customer assistance */}
                             <div className="flex items-start gap-4">
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-100 bg-white text-purple-600 shadow-sm">
                                     <MessageCircle size={21} />
@@ -96,7 +90,6 @@ export default function ContactPage() {
                                 </div>
                             </div>
 
-                            {/* Support hours */}
                             <div className="flex items-start gap-4">
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-100 bg-white text-purple-600 shadow-sm">
                                     <Clock size={21} />
@@ -111,7 +104,6 @@ export default function ContactPage() {
                                 </div>
                             </div>
 
-                            {/* Service area */}
                             <div className="flex items-start gap-4">
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-purple-100 bg-white text-purple-600 shadow-sm">
                                     <MapPin size={21} />
@@ -128,7 +120,6 @@ export default function ContactPage() {
                         </div>
                     </div>
 
-                    {/* Right contact form */}
                     <div className="bg-white p-7 sm:p-10 lg:p-12">
                         <div className="mb-8">
                             <h2 className="mb-2 text-2xl font-bold text-[#29213d]">
